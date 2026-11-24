@@ -66,6 +66,11 @@ const motions = {
   // two knots in it; beside them a loop of its thread stands up and sways, and now and then nearly closes. Given
   // attention, it is pulled tight into one more knot (src/posts/soulmates/SiteFigures.tsx, THE EMBLEM).
   knot: (el) => knot(el),
+  // Film 4, "two-kinds" (Bhagavad Gita 17.20 and 17.21; src/posts/being-nice/SiteFigures.tsx, THE EMBLEM): the free gift
+  // flies off and the grudging one comes home to roost. A spare of you folds into a bird that glides off for good, while
+  // the bird on your head flies out with it, turns back and lands on you again; given attention, the grudging bird is
+  // home on your head and the free one is leaving over the edge.
+  "two-kinds": (el) => twoKinds(el),
 };
 
 // Film 3's cord is chalk on paper: it moves as the film moves it, by one drawing replacing the next on twos (12 a second),
@@ -89,6 +94,105 @@ function knot(el) {
   };
 }
 
+// Film 4's paper birds. As the film moves them (src/film/being-nice/film/cast.tsx): a white bird glides on a path through
+// timed keys, placed on twos (12 a second), facing the way it flies, seen edge-on for the frames it turns, its nose with
+// the climb up to 18 degrees, closing its wings as it lands; a sheet folds in drawings held four frames each. The flight
+// keeps a drawn boil: the bird rocks between three poses on every third frame (8 a second). Held pieces never boil, as
+// the film's cut paper never does. Every canvas is 900 x 680 px; a moving bird is drawn centred on (450, 340).
+// Given attention, a bird is never pulled back: the film's time runs forward, up to twice as fast and passing quickly
+// over its pauses, to the moment that completes the idea, and holds there; when attention leaves, it carries on from
+// that moment, so a bird that has left never returns. Under reduced motion, and with Still, that moment shows at once.
+function keyPath(keys) {
+  return (t) => {
+    const n = keys.length;
+    if (t <= keys[0][0]) return keys[0][1];
+    if (t >= keys[n - 1][0]) return keys[n - 1][1];
+    let i = 0;
+    while (keys[i + 1][0] <= t) i++;
+    const u = (t - keys[i][0]) / (keys[i + 1][0] - keys[i][0]);
+    const p0 = keys[Math.max(0, i - 1)][1], p1 = keys[i][1], p2 = keys[i + 1][1], p3 = keys[Math.min(n - 1, i + 2)][1];
+    const cr = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u * u * u);
+    return [cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1])];
+  };
+}
+const TWO = 1 / 12;
+const twos = (t) => Math.floor(t * 12 + 1e-6) / 12;
+// a gliding bird `t` seconds along its path (cast.tsx Glider)
+function glideAt(img, path, t, closing = false) {
+  const tt = twos(t);
+  const side = (g) => (path(g + 0.25)[0] - path(g - 0.25)[0] >= 0 ? 1 : -1);
+  const dir = side(tt + TWO), edge = side(tt - TWO) !== dir;
+  const a = path(tt - TWO), b = path(tt + TWO), p = path(tt);
+  const climb = Math.max(-18, Math.min(18, (Math.atan2(b[1] - a[1], Math.abs(b[0] - a[0]) + 1e-3) * 180) / Math.PI));
+  const [rock, lift] = [[0, 1], [1.2, 0.97], [-0.8, 1]][Math.floor(tt * 8 + 1e-6) % 3];
+  img.style.transform = `translate(${((p[0] - 450) / 9).toFixed(3)}%, ${((p[1] - 340) / 6.8).toFixed(3)}%) ` +
+    `rotate(${edge ? 0 : (climb * dir + rock).toFixed(2)}deg) scale(${dir * (edge ? 0.35 : 1)}, ${((closing ? 0.55 : 1) * lift).toFixed(3)})`;
+  return img;
+}
+// the film's time for an emblem of `period` seconds: its own clock until attention comes, then forward to the moment
+// `still` and held there (see above); `pauses`: spans the forward run passes over quickly
+function forwardTo(period, still, pauses) {
+  const weight = (t) => (pauses.some(([a, b]) => t >= a && t < b) ? 0.04 : 1);
+  const wrap = (t) => ((t % period) + period) % period;
+  let off = 0, lastRest = 0, last = 0, run = null;
+  const latch = (t0, w0) => {
+    const d = wrap(still - wrap(t0));
+    const n = Math.ceil(d * FPS), ts = [0], es = [0];
+    for (let i = 1; i <= n; i++) {
+      ts.push(Math.min(d, i / FPS));
+      es.push(es[i - 1] + weight(wrap(t0 + (i - 0.5) / FPS)) * (ts[i] - ts[i - 1]));
+    }
+    const len = es[n], dur = Math.min(1.8, len / 2); // at most twice the film's speed, and done within 1.8 s
+    return (w) => {
+      if (w === undefined || w0 === undefined || dur <= 0) return t0 + d;
+      const e = ease((w - w0) / dur) * len;
+      let i = 1;
+      while (i < n && es[i] < e) i++;
+      const f = es[i] > es[i - 1] ? (e - es[i - 1]) / (es[i] - es[i - 1]) : 1;
+      return t0 + ts[i - 1] + f * (ts[i] - ts[i - 1]);
+    };
+  };
+  return (time, rest, wall) => {
+    if (rest > lastRest && !run) run = latch(time + off, wall);
+    else if (rest < lastRest && rest < 0.999 && run) { off = last - time; run = null; }
+    last = run ? run(wall) : time + off;
+    lastRest = rest;
+    return wrap(last);
+  };
+}
+// one drawing of each named layer shows or hides
+function paperLayers(el, names) {
+  const imgs = Object.fromEntries(names.map((n) => [n, el.querySelector(`.${n}`)]));
+  return (shown) => { for (const n of names) imgs[n].style.visibility = shown.has(n) ? "visible" : "hidden"; return imgs; };
+}
+// a spare of you swinging out like a page from `at` (edge-on, half, full on twos), and back in from `back`
+const swingAt = (t, at, back = Infinity) =>
+  t < at ? null : t >= back + 0.25 ? null : t >= back ? ["full", "half", "edge"][Math.floor((t - back) * 12 + 1e-6)] : ["edge", "half", "full"][Math.min(2, Math.floor((t - at) * 12 + 1e-6))];
+// a spare folding into a bird from `at`: creased, half folded, the bird rising, four frames each
+const foldAt = (t, at) => ["creased", "folding", "bird"][Math.floor((t - at) * 6 + 1e-6)];
+
+// B: a spare swings out (1.5 s) and folds into a bird (3.5 s); the free bird glides off at the top left (4 s) as the
+// bird on your head lifts with it, turns back and lands home (7.17 s)
+function twoKinds(el) {
+  const show = paperLayers(el, ["spare-edge", "spare-half", "spare-full", "creased", "folding", "bird", "perch", "lift", "glide-free", "glide-home"]);
+  const free = keyPath([[0, [511, 490]], [0.8, [400, 378]], [1.8, [230, 222]], [2.6, [95, 105]], [3.17, [24, 40]], [3.8, [-130, -80]]]);
+  const home = keyPath([[0, [643, 251]], [0.6, [560, 192]], [1.2, [430, 165]], [1.75, [330, 205]], [2.25, [410, 300]], [2.65, [545, 298]], [3.0, [643, 251]]]);
+  const clock = forwardTo(16, 7.17, [[0, 1.5], [1.75, 3.5], [7.8, 16]]);
+  return (time, rest, wall) => {
+    const t = clock(time, rest, wall);
+    const on = new Set();
+    const sw = t < 3.5 ? swingAt(t, 1.5) : null;
+    if (sw) on.add(`spare-${sw}`);
+    if (t >= 3.5 && t < 4) on.add(foldAt(t, 3.5));
+    if (t >= 4 && t < 7.8) on.add("glide-free");
+    if (t < 4 || t >= 7.167) on.add("perch");
+    else if (t < 4.167) on.add("lift");
+    else on.add("glide-home");
+    const imgs = show(on);
+    if (on.has("glide-free")) glideAt(imgs["glide-free"], free, t - 4);
+    if (on.has("glide-home")) glideAt(imgs["glide-home"], home, t - 4.167, t >= 7.083);
+  };
+}
 // Film 2's emblem geometry, in % of its canvas (src/posts/difficult-one/SiteFigures.tsx, EMBLEM and EMBLEM_NINA): Nina's
 // two window holes [left, top, width, height] and her door's hinge. Every layer is the canvas's full size, stacked in
 // register.
@@ -131,7 +235,7 @@ for (const el of document.querySelectorAll("[data-emblem]")) {
   const make = motions[el.dataset.emblem];
   if (!make) continue;
   const draw = make(el);
-  let clock = 0, last = null, rest = 0, restFrom = 0, restTo = 0, restStart = 0, attending = false, visible = true, frame = 0;
+  let clock = 0, wall = 0, last = null, rest = 0, restFrom = 0, restTo = 0, restStart = 0, attending = false, visible = true, frame = 0;
   const target = () => (attending || isStill() ? 1 : 0);
   const tick = (now) => {
     frame = requestAnimationFrame(tick);
@@ -142,10 +246,12 @@ for (const el of document.querySelectorAll("[data-emblem]")) {
     const p = (now - restStart) / 1200;
     rest = restFrom + (restTo - restFrom) * (restTo > restFrom ? back(p) : ease(p));
     clock += dt * (1 - Math.min(rest, 1)); // time slows to a stop as it rests
+    wall += dt; // the reader's own time, for a motion that completes its idea on attention (film 4)
     const q = Math.floor(clock * FPS) / FPS; // drawn rhythm
-    draw(q, rest);
+    draw(q, rest, Math.floor(wall * FPS) / FPS);
   };
-  const start = () => { if (!frame && visible) { last = null; frame = requestAnimationFrame(tick); } };
+  // reduced motion: never started, even when the emblem scrolls into view (it shows its resting state only)
+  const start = () => { if (!frame && visible && !reduced.matches) { last = null; frame = requestAnimationFrame(tick); } };
   const stop = () => { cancelAnimationFrame(frame); frame = 0; };
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; visible ? start() : stop(); }).observe(el);
   const card = el.closest(".film-entry") || el;
@@ -153,7 +259,7 @@ for (const el of document.querySelectorAll("[data-emblem]")) {
   card.addEventListener("pointerleave", () => { attending = false; });
   card.addEventListener("focusin", () => { attending = true; });
   card.addEventListener("focusout", () => { attending = false; });
-  if (isStill()) { rest = restTo = 1; }
+  if (isStill()) { rest = restFrom = restTo = 1; } // at rest from the first frame, with no dip as the page's clock starts
   draw(0, rest);
   if (reduced.matches) { addEventListener("load", () => draw(0, 1)); continue; } // reduced motion: the resting state only
   start();

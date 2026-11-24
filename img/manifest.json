@@ -1782,6 +1782,126 @@
   "alpha": true,
   "kind": "piece"
  },
+ "films/when-being-nice-makes-you-angry/emblem-sky": {
+  "w": 1800,
+  "h": 1360,
+  "widths": [
+   560,
+   1120
+  ],
+  "alpha": true,
+  "kind": "layer"
+ },
+ "films/when-being-nice-makes-you-angry/emblem-spare-edge": {
+  "w": 1800,
+  "h": 1360,
+  "widths": [
+   560,
+   1120
+  ],
+  "alpha": true,
+  "kind": "layer"
+ },
+ "films/when-being-nice-makes-you-angry/emblem-spare-half": {
+  "w": 1800,
+  "h": 1360,
+  "widths": [
+   560,
+   1120
+  ],
+  "alpha": true,
+  "kind": "layer"
+ },
+ "films/when-being-nice-makes-you-angry/emblem-spare-full": {
+  "w": 1800,
+  "h": 1360,
+  "widths": [
+   560,
+   1120
+  ],
+  "alpha": true,
+  "kind": "layer"
+ },
+ "films/when-being-nice-makes-you-angry/emblem-you": {
+  "w": 1800,
+  "h": 1360,
+  "widths": [
+   560,
+   1120
+  ],
+  "alpha": true,
+  "kind": "layer"
+ },
+ "films/when-being-nice-makes-you-angry/emblem-creased": {
+  "w": 1800,
+  "h": 1360,
+  "widths": [
+   560,
+   1120
+  ],
+  "alpha": true,
+  "kind": "layer"
+ },
+ "films/when-being-nice-makes-you-angry/emblem-folding": {
+  "w": 1800,
+  "h": 1360,
+  "widths": [
+   560,
+   1120
+  ],
+  "alpha": true,
+  "kind": "layer"
+ },
+ "films/when-being-nice-makes-you-angry/emblem-bird": {
+  "w": 1800,
+  "h": 1360,
+  "widths": [
+   560,
+   1120
+  ],
+  "alpha": true,
+  "kind": "layer"
+ },
+ "films/when-being-nice-makes-you-angry/emblem-perch": {
+  "w": 1800,
+  "h": 1360,
+  "widths": [
+   560,
+   1120
+  ],
+  "alpha": true,
+  "kind": "layer"
+ },
+ "films/when-being-nice-makes-you-angry/emblem-lift": {
+  "w": 1800,
+  "h": 1360,
+  "widths": [
+   560,
+   1120
+  ],
+  "alpha": true,
+  "kind": "layer"
+ },
+ "films/when-being-nice-makes-you-angry/emblem-glide-free": {
+  "w": 1800,
+  "h": 1360,
+  "widths": [
+   560,
+   1120
+  ],
+  "alpha": true,
+  "kind": "layer"
+ },
+ "films/when-being-nice-makes-you-angry/emblem-glide-home": {
+  "w": 1800,
+  "h": 1360,
+  "widths": [
+   560,
+   1120
+  ],
+  "alpha": true,
+  "kind": "layer"
+ },
  "films/when-being-nice-makes-you-angry/roost": {
   "w": 320,
   "h": 228,

@@ -181,6 +181,14 @@ h1, h2, h3 { font-weight: 600; line-height: 1.2; color: var(--night); text-wrap:
    time. Without script the cord shows tied (the resting state). */
 .emblem[data-emblem="knot"] .lights img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; visibility: hidden; }
 .emblem[data-emblem="knot"] .lights img.tight { visibility: visible; }
+/* film 4's emblem, "two-kinds", the white paper birds: every layer on the full canvas, stacked in register; oriel.js
+   shows one drawing of each at a time and flies the birds. Without script it shows its resting state: the grudging bird
+   home on your head and the free one held at the edge on its way out. */
+.emblem[data-emblem="two-kinds"] .lights img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; visibility: hidden; }
+.emblem[data-emblem="two-kinds"] .lights img.you, .emblem[data-emblem="two-kinds"] .lights img.perch { visibility: visible; }
+/* a bird leaving crosses the card's edge: cut it there even before the sky's mask has painted (the card's 18 px corners) */
+.emblem[data-emblem="two-kinds"] .lights { overflow: hidden; border-radius: 2% / 2.647%; }
+.emblem[data-emblem="two-kinds"] .lights img.glide-free { visibility: visible; transform: translate(-47.261%, -44.039%) rotate(19.2deg) scale(-1, 0.97); }
 
 /* ---------- Film page ---------- */
 .film-hero, .post-hero { max-width: var(--wide); margin: 0 auto; padding: clamp(1.5rem, 5vw, 3.5rem) var(--gutter) 0; }
