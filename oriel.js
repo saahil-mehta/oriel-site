@@ -229,6 +229,39 @@ for (const block of document.querySelectorAll(".carousel")) {
   show();
 }
 
+// Every film and post (the home page's strip): the arrows scroll by the cards in view; an edge fades only while there
+// is more beyond it; with nothing to scroll the arrows go. Keys and touch scroll the strip natively, snapping to cards.
+for (const block of document.querySelectorAll(".shelf")) {
+  const scroller = block.querySelector(".shelf-scroll");
+  const nav = block.querySelector(".shelf-nav");
+  const prev = nav.querySelector(".prev"), next = nav.querySelector(".next");
+  const edges = () => {
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    const start = scroller.scrollLeft <= 2, end = scroller.scrollLeft >= max - 2;
+    scroller.classList.toggle("at-start", start);
+    scroller.classList.toggle("at-end", end);
+    prev.disabled = start;
+    next.disabled = end;
+    nav.hidden = max <= 2;
+  };
+  const step = (dir) => {
+    const card = scroller.querySelector(".shelf-card");
+    const w = card ? card.offsetWidth + 12 : 240;
+    const by = Math.max(w, Math.floor(scroller.clientWidth / w) * w);
+    scroller.scrollBy({ left: dir * by, behavior: reduced.matches ? "auto" : "smooth" });
+  };
+  prev.addEventListener("click", () => step(-1));
+  next.addEventListener("click", () => step(1));
+  let queued = false;
+  scroller.addEventListener("scroll", () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; edges(); });
+  }, { passive: true });
+  addEventListener("resize", edges, { passive: true });
+  edges();
+}
+
 // Wallpaper: the device, then its model or orientation, set the one download. The reader's own screen is chosen
 // first, from its size, shape and pixel ratio.
 const ownScreen = () => {
