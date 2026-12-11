@@ -14,9 +14,13 @@ if (theme) {
   const show = () => theme.setAttribute("aria-pressed", String(isEvening()));
   show();
   theme.addEventListener("click", () => {
-    root.dataset.theme = isEvening() ? "light" : "dark";
-    store.set("oriel-theme", root.dataset.theme);
-    show();
+    const flip = () => {
+      root.dataset.theme = isEvening() ? "light" : "dark";
+      store.set("oriel-theme", root.dataset.theme);
+      show();
+    };
+    // day turns to evening as a change of light, where the browser can (oriel.css, view transitions)
+    if (document.startViewTransition && !reduced.matches) document.startViewTransition(flip); else flip();
   });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", show);
 }
@@ -454,6 +458,8 @@ if (bar && essayProse) {
     const total = Math.max(1, essayProse.offsetHeight - innerHeight * 0.65);
     const done = Math.min(1, Math.max(0, (-rect.top + innerHeight * 0.2) / total));
     bar.style.transform = `scaleX(${done.toFixed(4)})`;
+    bar.parentElement.style.setProperty("--p", done.toFixed(4));
+    bar.parentElement.classList.toggle("going", done > 0.004 && done < 0.999);
   };
   addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
   addEventListener("resize", draw, { passive: true });
@@ -589,4 +595,63 @@ if (modal && cinemaTriggers.length) {
   });
   modal.querySelectorAll("[data-cinema-close]").forEach((el) => el.addEventListener("click", close));
   addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !modal.hidden) close(); });
+}
+
+// The extra mile (oriel.css). A mounted painting answers the pointer like a canvas under a lamp: the light follows, the
+// essay's painting leans towards it, and a click or Enter steps closer. Without a fine pointer the lamp passes once as
+// the painting comes into view. All of it is skipped for reduced motion except stepping closer, which is a choice.
+{
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const still = reduced.matches;
+  const lamp = (el) => {
+    el.classList.add("lit");
+    let raf = 0, x = 0.5, y = 0.5;
+    el.addEventListener("pointermove", (ev) => {
+      const b = el.getBoundingClientRect();
+      x = (ev.clientX - b.left) / b.width; y = (ev.clientY - b.top) / b.height;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        el.style.setProperty("--lx", `${(x * 100).toFixed(1)}%`); el.style.setProperty("--ly", `${(y * 100).toFixed(1)}%`);
+        el.style.setProperty("--tx", (x - 0.5).toFixed(3)); el.style.setProperty("--ty", (y - 0.5).toFixed(3));
+      });
+    });
+    el.addEventListener("pointerleave", () => { el.style.setProperty("--tx", "0"); el.style.setProperty("--ty", "0"); });
+  };
+  const plate = document.querySelector(".plate .mount");
+  if (fine && !still) document.querySelectorAll(".plate .mount, .card .frame, .bridge-art .mount").forEach(lamp);
+  if (plate) {
+    // step closer: the painting at twice the size, moved by the pointer; Escape, a second click or leaving steps back
+    const shot = plate.querySelector(".painting");
+    const pane = document.createElement("span");
+    pane.className = "pane"; shot.replaceWith(pane); pane.append(shot);
+    plate.tabIndex = 0; plate.setAttribute("role", "button"); plate.setAttribute("aria-pressed", "false");
+    plate.setAttribute("aria-label", "Look closer at the painting");
+    plate.classList.add("lit");
+    const set = (on) => {
+      plate.classList.toggle("closer", on); plate.setAttribute("aria-pressed", String(on));
+      if (on) shot.sizes = "200vw";  // the larger file, only when asked for
+    };
+    plate.addEventListener("click", () => set(!plate.classList.contains("closer")));
+    plate.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); set(!plate.classList.contains("closer")); }
+      if (ev.key === "Escape") set(false);
+    });
+    plate.addEventListener("pointerleave", () => set(false));
+    if (!fine) plate.addEventListener("pointermove", (ev) => {
+      const b = pane.getBoundingClientRect();
+      plate.style.setProperty("--lx", `${(((ev.clientX - b.left) / b.width) * 100).toFixed(1)}%`);
+      plate.style.setProperty("--ly", `${(((ev.clientY - b.top) / b.height) * 100).toFixed(1)}%`);
+    });
+  }
+  if (!still && "IntersectionObserver" in window) {
+    const once = new IntersectionObserver((entries) => {
+      for (const en of entries) if (en.isIntersecting) {
+        en.target.classList.add(en.target.classList.contains("colophon") ? "is-visible" : "sweep");
+        once.unobserve(en.target);
+      }
+    }, { threshold: 0.6 });
+    document.querySelectorAll(".colophon").forEach((el) => once.observe(el));
+    if (plate && !fine) once.observe(plate);
+  } else document.querySelectorAll(".colophon").forEach((el) => el.classList.add("is-visible"));
 }

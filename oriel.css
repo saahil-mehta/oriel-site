@@ -135,7 +135,7 @@ p { margin: 0 0 1em; }
   top: 0;
   left: 0;
   width: 100%;
-  height: 4px;
+  height: 7px;
   z-index: 120;
   pointer-events: none;
 }
@@ -144,7 +144,7 @@ p { margin: 0 0 1em; }
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--terra);
+  background: url(/img/paint/stroke-terra.webp) left center / 100% 100% no-repeat;
   transform: scaleX(0);
   transform-origin: 0 50%;
 }
@@ -1271,6 +1271,33 @@ ol.list small { display: block; margin-top: 4px; font: 400 14px/1.5 var(--body);
 .devices label:hover input:not(:checked) + span, .cinema-close:hover { background-color: rgba(127, 100, 80, 0.14); }
 .copy-link.did { color: #fff7ea; background: var(--terra-paint); border-color: transparent; }
 
+/* ---------------------------------------------------------------- the extra mile
+   A painting answers the pointer like a canvas under a lamp; the reading line carries the sun; the essay closes on the mark. */
+::selection { background: rgba(223, 156, 55, 0.42); color: inherit; }
+.read-progress .sun { position: absolute; top: -4px; left: 0; width: 15px; height: auto; opacity: 0; transform: translateX(calc(var(--p, 0) * 100vw - 105%)); }
+.read-progress.going .sun { opacity: 1; }
+.colophon { display: flex; flex-direction: column; align-items: center; max-width: 38rem; margin: 30px auto 0; }
+.colophon .sun { width: 34px; height: auto; display: block; }
+.colophon .sill { width: 120px; height: 12px; margin-top: -3px; background: url(/img/paint/stroke-terra.webp) center / 100% 100% no-repeat; }
+.lit { position: relative; }
+.lit::after {
+  content: "";
+  position: absolute;
+  inset: var(--lit-inset, 0);
+  pointer-events: none;
+  background: radial-gradient(circle at var(--lx, 50%) var(--ly, 0%), rgba(255, 238, 205, 0.5), rgba(255, 238, 205, 0.12) 28%, transparent 52%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+}
+.lit:hover::after, .lit.sweep::after { opacity: 1; }
+.plate .mount.lit, .mount.lit { --lit-inset: 14px; }
+.card .frame.lit { --lit-inset: 10px; }
+.pane { display: block; overflow: hidden; }
+.plate .mount.lit { cursor: zoom-in; }
+.plate .mount.closer { cursor: zoom-out; }
+.plate .mount.closer .painting { transform: scale(2.1); transform-origin: var(--lx, 50%) var(--ly, 50%); }
+.plate .mount:focus-visible { outline: 3px solid var(--focus); outline-offset: 6px; }
+
 /* ---------------------------------------------------------------- motion, only where it is welcome */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1353,6 +1380,29 @@ ol.list small { display: block; margin-top: 4px; font: 400 14px/1.5 var(--body);
   .cinema-modal:not([hidden]) .cinema-dialog { animation: lay-down 320ms cubic-bezier(0.3, 0, 0.2, 1) both; }
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes lay-down { from { opacity: 0; transform: translateY(14px) rotate(-0.6deg) scale(0.985); } to { opacity: 1; transform: none; } }
+  /* the lamp: light follows the pointer across a painting, and the essay's painting leans a little towards it */
+  @property --lx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+  .lit::after { transition: opacity 320ms ease; }
+  .plate .mount.lit { transition: transform 260ms cubic-bezier(0.3, 0, 0.2, 1), box-shadow 260ms ease; transform: perspective(1400px) rotateX(calc(var(--ty, 0) * -2.4deg)) rotateY(calc(var(--tx, 0) * 2.4deg)) rotate(-0.3deg); }
+  .plate .mount.lit:hover { box-shadow: calc(var(--tx, 0) * -22px) calc(14px + var(--ty, 0) * -16px) 34px rgba(40, 25, 10, 0.3); }
+  .plate .mount.closer { transform: rotate(0deg); }
+  .plate .painting { transition: transform 420ms cubic-bezier(0.3, 0, 0.2, 1); }
+  .lit.sweep { animation: lamp-sweep 1500ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+  @keyframes lamp-sweep { from { --lx: -10%; } to { --lx: 110%; } }
+  .lit.sweep::after { transition: opacity 500ms ease; }
+
+  /* the reading line is brushed along the top with the sun at its tip; at the end of the essay the sun hops onto its sill */
+  .read-progress .sun { transition: opacity 240ms ease; }
+  .colophon .sun { opacity: 0; }
+  .colophon.is-visible .sun { animation: sun-bob-in 900ms cubic-bezier(0.3, 0, 0.2, 1) 150ms both; }
+  .colophon .sill { clip-path: inset(0 100% 0 0); }
+  .colophon.is-visible .sill { animation: brush-in 480ms cubic-bezier(0.3, 0, 0.2, 1) 620ms both; }
+  @keyframes sun-bob-in { 0% { opacity: 0; transform: translateY(-34px); } 15% { opacity: 1; } 55% { transform: translateY(0) scale(1.08, 0.9); } 75% { transform: translateY(-6px); } 100% { opacity: 1; transform: none; } }
+
+  /* one page hands over to the next, and day to evening, as a soft change of light; the mark in the header stays put */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 280ms; animation-timing-function: ease; }
+  .site-head .brand, .site-head .home-sun { view-transition-name: oriel-mark; }
 }
 
 /* ---------------------------------------------------------------- narrower screens */
