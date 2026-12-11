@@ -384,8 +384,83 @@ a:hover .painting-img, .lead-essay:hover .lead-art .painting-img { transform: sc
 .row-deck { margin: 0 0 0.95rem; color: var(--ink-soft); max-width: 38rem; }
 .row-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; align-items: center; margin: 0; }
 
-/* ---------- Essay page (/essays/<slug>/) ---------- */
-.essay-shell { max-width: 54rem; margin: 0 auto; padding: clamp(2.2rem, 5.5vw, 4rem) var(--gutter) 0; }
+/* ---------- Essay page (/essays/<slug>/) with lined left navigation rail ---------- */
+.essay-layout {
+  max-width: var(--wide); margin: 0 auto;
+  padding: clamp(1.75rem, 5vw, 3.75rem) var(--gutter) 0;
+  display: grid; gap: 2rem;
+}
+@media (min-width: 68rem) {
+  .essay-layout {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: start;
+  }
+}
+.essay-main { min-width: 0; }
+.essay-rail { font-family: var(--sans); }
+.rail-desktop { display: none; }
+@media (min-width: 68rem) {
+  .essay-rail { position: sticky; top: 2.25rem; align-self: start; }
+  .rail-desktop { display: block; }
+  .rail-mobile { display: none; }
+}
+.rail-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding-bottom: 0.7rem; margin-bottom: 0.35rem; border-bottom: 1px solid var(--rule-strong);
+}
+.rail-label {
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.rail-count { font-size: 0.76rem; color: var(--ink-soft); }
+.rail-list {
+  list-style: none; margin: 0; padding: 0;
+  border-left: 1px solid var(--rule-strong);
+}
+.rail-list li { border-bottom: 1px solid var(--rule); }
+.rail-list li:last-child { border-bottom: 0; }
+.rail-list a {
+  display: flex; flex-direction: column; gap: 0.18rem;
+  padding: 0.78rem 0.25rem 0.78rem 1rem; margin-left: -1.5px;
+  border-left: 2.5px solid transparent; text-decoration: none;
+  color: var(--ink-soft);
+  transition: color 180ms ease, border-color 180ms ease, padding-left 220ms var(--ease);
+}
+.rail-list a:hover { color: var(--night); border-left-color: var(--rule-strong); padding-left: 1.18rem; }
+.rail-list a[aria-current="page"] {
+  color: var(--night); border-left-color: var(--bay); font-weight: 600;
+}
+.rail-meta {
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.rail-list a[aria-current="page"] .rail-meta { color: var(--bay); }
+.rail-title {
+  font-family: var(--display); font-size: 0.94rem; line-height: 1.3; font-weight: 500;
+}
+.rail-list a[aria-current="page"] .rail-title { font-weight: 600; }
+.rail-foot {
+  margin: 1rem 0 0; padding-top: 0.8rem; border-top: 1px solid var(--rule);
+  font-size: 0.8rem; color: var(--ink-soft); display: flex; gap: 0.45rem; align-items: center;
+}
+.rail-foot a { color: var(--ink-soft); font-weight: 500; }
+.rail-foot a:hover { color: var(--night); }
+
+.rail-mobile {
+  border: 1px solid var(--rule); border-radius: 0.85rem; background: var(--paper-card);
+  padding: 0.65rem 1rem;
+}
+.rail-mobile summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.86rem; font-weight: 600; color: var(--night);
+}
+.rail-mobile summary::-webkit-details-marker { display: none; }
+.rail-mobile summary::after { content: "+"; font-size: 1.1rem; color: var(--bay); font-weight: 500; }
+.rail-mobile[open] summary::after { content: "\2212"; }
+.rail-mobile .rail-list { margin-top: 0.75rem; }
+
+.essay-shell { max-width: 48rem; margin: 0 auto; padding: 0; }
 .essay-hero { max-width: var(--measure); margin: 0 auto; }
 .essay-kicker {
   font-size: 0.85rem; font-weight: 500; color: var(--ink-soft); margin: 0 0 0.9rem;
@@ -522,9 +597,9 @@ a:hover .painting-img, .lead-essay:hover .lead-art .painting-img { transform: sc
 
 .notes-block { max-width: var(--measure); margin: 0 auto 2.5rem; padding-top: 1.75rem; border-top: 1px solid var(--rule); }
 .notes-block h2 { font-family: var(--sans); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 1.1rem; }
-.sources { padding-left: 1.35rem; margin: 0; font-size: 0.9rem; line-height: 1.6; color: var(--ink-soft); }
-.sources li { margin-bottom: 0.6rem; overflow-wrap: anywhere; padding: 0.15rem 0.35rem; border-radius: 0.4rem; }
-.sources li:target { background: var(--paper-deep); color: var(--night); }
+.sources { list-style: none; padding-left: 0; margin: 0; font-size: 0.9rem; line-height: 1.62; color: var(--ink-soft); }
+.sources li { margin-bottom: 0; padding: 0.55rem 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+.sources li:last-child { border-bottom: 0; }
 
 .author-note {
   max-width: var(--measure); margin: 0 auto 3.25rem; padding: 1.15rem 1.35rem;
@@ -671,7 +746,7 @@ a:hover .painting-img, .lead-essay:hover .lead-art .painting-img { transform: sc
 }
 @media (min-width: 46rem) { .creator-card { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); } }
 .creator-art { overflow: hidden; border-radius: 1rem; border: 1px solid var(--rule); box-shadow: var(--shadow); }
-.creator-portrait { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; transition: transform 700ms var(--ease); }
+.creator-portrait { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 18%; transition: transform 700ms var(--ease); }
 .creator-card:hover .creator-portrait { transform: scale(1.025); }
 .creator-bio h2 { font-size: clamp(1.75rem, 3.2vw, 2.25rem); margin: 0 0 0.75rem; }
 .creator-bio p:not(.kicker):not(.creator-actions) { margin: 0 0 1.45rem; line-height: 1.68; color: var(--ink-soft); }
