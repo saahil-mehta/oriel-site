@@ -1,13 +1,13 @@
 {
- "posts/what-oriel-is/hero": {
-  "w": 1422,
-  "h": 574,
+ "about/portrait": {
+  "w": 1024,
+  "h": 1024,
   "widths": [
-   720,
-   1422
+   560,
+   1024
   ],
-  "alpha": true,
-  "kind": "piece"
+  "alpha": false,
+  "kind": "frame"
  },
  "films/why-rest-feels-like-falling-behind/hero": {
   "w": 891,
@@ -49,43 +49,15 @@
   "alpha": true,
   "kind": "piece"
  },
- "films/why-rest-feels-like-falling-behind/room-ruler": {
-  "w": 658,
-  "h": 1003,
+ "films/why-rest-feels-like-falling-behind/essay-art": {
+  "w": 1200,
+  "h": 896,
   "widths": [
-   640,
-   658
+   960,
+   1200
   ],
-  "alpha": true,
-  "kind": "piece"
- },
- "films/why-rest-feels-like-falling-behind/ruler-best": {
-  "w": 522,
-  "h": 964,
-  "widths": [
-   522
-  ],
-  "alpha": true,
-  "kind": "piece"
- },
- "films/why-rest-feels-like-falling-behind/tuesday-all": {
-  "w": 761,
-  "h": 964,
-  "widths": [
-   640,
-   761
-  ],
-  "alpha": true,
-  "kind": "piece"
- },
- "films/why-rest-feels-like-falling-behind/seneca": {
-  "w": 387,
-  "h": 909,
-  "widths": [
-   387
-  ],
-  "alpha": true,
-  "kind": "piece"
+  "alpha": false,
+  "kind": "frame"
  },
  "films/why-rest-feels-like-falling-behind/short-poster": {
   "w": 1080,
@@ -649,45 +621,15 @@
   "alpha": true,
   "kind": "layer"
  },
- "films/am-i-the-difficult-one/her-message": {
-  "w": 1180,
-  "h": 800,
+ "films/am-i-the-difficult-one/essay-art": {
+  "w": 1200,
+  "h": 896,
   "widths": [
-   640,
-   1180
+   960,
+   1200
   ],
-  "alpha": true,
-  "kind": "layer"
- },
- "films/am-i-the-difficult-one/street": {
-  "w": 1330,
-  "h": 570,
-  "widths": [
-   640,
-   1280
-  ],
-  "alpha": true,
-  "kind": "layer"
- },
- "films/am-i-the-difficult-one/table": {
-  "w": 1480,
-  "h": 680,
-  "widths": [
-   640,
-   1280
-  ],
-  "alpha": true,
-  "kind": "layer"
- },
- "films/am-i-the-difficult-one/lit-street": {
-  "w": 1920,
-  "h": 960,
-  "widths": [
-   640,
-   1280
-  ],
-  "alpha": true,
-  "kind": "layer"
+  "alpha": false,
+  "kind": "frame"
  },
  "films/am-i-the-difficult-one/short-poster": {
   "w": 1080,
@@ -1251,45 +1193,15 @@
   "alpha": true,
   "kind": "layer"
  },
- "films/do-soulmates-exist/kitchen": {
-  "w": 1920,
-  "h": 1600,
+ "films/do-soulmates-exist/essay-art": {
+  "w": 1200,
+  "h": 896,
   "widths": [
-   640,
-   1280
+   960,
+   1200
   ],
-  "alpha": true,
-  "kind": "layer"
- },
- "films/do-soulmates-exist/halves": {
-  "w": 2760,
-  "h": 1240,
-  "widths": [
-   640,
-   1280
-  ],
-  "alpha": true,
-  "kind": "layer"
- },
- "films/do-soulmates-exist/tale": {
-  "w": 2480,
-  "h": 1560,
-  "widths": [
-   640,
-   1280
-  ],
-  "alpha": true,
-  "kind": "layer"
- },
- "films/do-soulmates-exist/knots": {
-  "w": 2600,
-  "h": 1360,
-  "widths": [
-   640,
-   1280
-  ],
-  "alpha": true,
-  "kind": "layer"
+  "alpha": false,
+  "kind": "frame"
  },
  "films/do-soulmates-exist/short-poster": {
   "w": 1080,
@@ -1902,41 +1814,15 @@
   "alpha": true,
   "kind": "layer"
  },
- "films/when-being-nice-makes-you-angry/roost": {
-  "w": 320,
-  "h": 228,
+ "films/when-being-nice-makes-you-angry/essay-art": {
+  "w": 1200,
+  "h": 896,
   "widths": [
-   320
+   960,
+   1200
   ],
-  "alpha": true,
-  "kind": "piece"
- },
- "films/when-being-nice-makes-you-angry/pram": {
-  "w": 461,
-  "h": 465,
-  "widths": [
-   461
-  ],
-  "alpha": true,
-  "kind": "piece"
- },
- "films/when-being-nice-makes-you-angry/invoices": {
-  "w": 526,
-  "h": 494,
-  "widths": [
-   526
-  ],
-  "alpha": true,
-  "kind": "piece"
- },
- "films/when-being-nice-makes-you-angry/fish": {
-  "w": 490,
-  "h": 202,
-  "widths": [
-   490
-  ],
-  "alpha": true,
-  "kind": "piece"
+  "alpha": false,
+  "kind": "frame"
  },
  "films/when-being-nice-makes-you-angry/short-poster": {
   "w": 2160,
@@ -2430,35 +2316,15 @@
   "alpha": false,
   "kind": "frame"
  },
- "films/is-ai-making-you-worse-at-things/gardener": {
-  "w": 1840,
-  "h": 810,
+ "films/is-ai-making-you-worse-at-things/essay-art": {
+  "w": 1200,
+  "h": 896,
   "widths": [
-   640,
-   1280
+   960,
+   1200
   ],
-  "alpha": true,
-  "kind": "layer"
- },
- "films/is-ai-making-you-worse-at-things/machine-heart": {
-  "w": 1920,
-  "h": 1080,
-  "widths": [
-   640,
-   1280
-  ],
-  "alpha": true,
-  "kind": "layer"
- },
- "films/is-ai-making-you-worse-at-things/have-a-go": {
-  "w": 1440,
-  "h": 1010,
-  "widths": [
-   640,
-   1280
-  ],
-  "alpha": true,
-  "kind": "layer"
+  "alpha": false,
+  "kind": "frame"
  },
  "films/is-ai-making-you-worse-at-things/short-poster": {
   "w": 1080,

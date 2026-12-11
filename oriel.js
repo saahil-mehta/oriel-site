@@ -441,3 +441,149 @@ if (links.length) {
   addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
   update();
 }
+
+// Reading progress hairline on essay pages.
+const bar = document.querySelector(".read-progress span");
+const essayProse = document.querySelector(".essay-prose");
+if (bar && essayProse) {
+  let queued = false;
+  const draw = () => {
+    queued = false;
+    const rect = essayProse.getBoundingClientRect();
+    const total = Math.max(1, essayProse.offsetHeight - innerHeight * 0.65);
+    const done = Math.min(1, Math.max(0, (-rect.top + innerHeight * 0.2) / total));
+    bar.style.transform = `scaleX(${done.toFixed(4)})`;
+  };
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
+  addEventListener("resize", draw, { passive: true });
+  draw();
+}
+
+// Essay theme filter chips (/essays/).
+const filterChips = [...document.querySelectorAll(".filter-chip")];
+const essayRows = [...document.querySelectorAll(".essay-row")];
+if (filterChips.length && essayRows.length) {
+  const apply = (tag) => {
+    filterChips.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === tag)));
+    essayRows.forEach((row) => { row.hidden = tag !== "all" && row.dataset.themeTag !== tag; });
+  };
+  filterChips.forEach((b) => b.addEventListener("click", () => apply(b.dataset.filter)));
+}
+
+// Copy link button on essay headers.
+const copyBtn = document.querySelector(".copy-link");
+if (copyBtn && navigator.clipboard) {
+  let resetTimer = 0;
+  copyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(copyBtn.dataset.url || location.href);
+      copyBtn.textContent = "Copied";
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => { copyBtn.textContent = "Copy link"; }, 1800);
+    } catch { /* clipboard unavailable */ }
+  });
+}
+
+// Progressive scroll reveals: only defer elements genuinely below the initial viewport, pre-trigger early, and never leave anything hidden.
+const reveals = [...document.querySelectorAll(".reveal")];
+if (reveals.length && !reduced.matches && !isStill()) {
+  root.classList.add("has-js");
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      if (en.isIntersecting) {
+        en.target.classList.add("is-visible");
+        io.unobserve(en.target);
+      }
+    }
+  }, { rootMargin: "140px 0px 140px 0px", threshold: 0.01 });
+  reveals.forEach((el) => {
+    if (el.getBoundingClientRect().top > innerHeight * 0.92) {
+      el.classList.add("will-reveal");
+      io.observe(el);
+    }
+  });
+}
+
+// Subtle parallax drift on the essay's classical oil painting.
+const parallaxEl = document.querySelector(".essay-plate[data-parallax] .painting-img");
+if (parallaxEl && !reduced.matches) {
+  let queued = false;
+  const move = () => {
+    queued = false;
+    if (isStill()) { parallaxEl.style.transform = ""; return; }
+    const rect = parallaxEl.parentElement.getBoundingClientRect();
+    const mid = (rect.top + rect.height / 2 - innerHeight / 2) / innerHeight;
+    const shift = Math.max(-14, Math.min(14, mid * 22));
+    parallaxEl.style.transform = `scale(1.05) translateY(${shift.toFixed(2)}px)`;
+  };
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(move); } }, { passive: true });
+  move();
+}
+
+// Inline citation preview popovers on essay pages (hover or keyboard focus [1]).
+const refLinks = [...document.querySelectorAll(".essay-prose .ref")];
+if (refLinks.length) {
+  const pop = document.createElement("div");
+  pop.className = "cite-popover";
+  pop.setAttribute("role", "tooltip");
+  document.body.appendChild(pop);
+  let active = null;
+  const showPop = (a) => {
+    const target = document.getElementById(a.hash.slice(1));
+    if (!target) return;
+    active = a;
+    pop.textContent = target.textContent.trim();
+    pop.classList.add("is-open");
+    const r = a.getBoundingClientRect();
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const left = Math.max(12, Math.min(innerWidth - pw - 12, r.left + r.width / 2 - pw / 2));
+    const top = r.top - ph - 10 > 12 ? r.top - ph - 10 : r.bottom + 10;
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+  };
+  const hidePop = () => { active = null; pop.classList.remove("is-open"); };
+  refLinks.forEach((a) => {
+    a.addEventListener("pointerenter", () => showPop(a));
+    a.addEventListener("pointerleave", hidePop);
+    a.addEventListener("focus", () => showPop(a));
+    a.addEventListener("blur", hidePop);
+  });
+  addEventListener("scroll", () => { if (active) hidePop(); }, { passive: true });
+}
+
+// One-click Cinema Modal for watching the companion film right over an essay.
+const modal = document.getElementById("cinema-modal");
+const cinemaTriggers = [...document.querySelectorAll("[data-cinema-id]")];
+if (modal && cinemaTriggers.length) {
+  const frameBox = modal.querySelector(".cinema-frame");
+  const titleEl = modal.querySelector("#cinema-title");
+  let opener = null;
+  const close = () => {
+    modal.hidden = true;
+    frameBox.replaceChildren();
+    document.body.style.overflow = "";
+    if (opener) { opener.focus(); opener = null; }
+  };
+  const open = (el) => {
+    opener = el;
+    titleEl.textContent = el.dataset.cinemaTitle || "Oriel";
+    const f = document.createElement("iframe");
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(el.dataset.cinemaId)}?autoplay=1&rel=0`;
+    f.title = titleEl.textContent;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    frameBox.replaceChildren(f);
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    modal.querySelector(".cinema-close").focus();
+  };
+  cinemaTriggers.forEach((el) => {
+    el.addEventListener("click", (ev) => {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      ev.preventDefault();
+      open(el);
+    });
+  });
+  modal.querySelectorAll("[data-cinema-close]").forEach((el) => el.addEventListener("click", close));
+  addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !modal.hidden) close(); });
+}
