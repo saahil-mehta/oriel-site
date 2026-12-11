@@ -1,10 +1,10 @@
 {
  "about/portrait": {
-  "w": 1024,
-  "h": 1536,
+  "w": 640,
+  "h": 960,
   "widths": [
    560,
-   1024
+   640
   ],
   "alpha": false,
   "kind": "frame"
@@ -50,11 +50,11 @@
   "kind": "piece"
  },
  "films/why-rest-feels-like-falling-behind/essay-art": {
-  "w": 1452,
-  "h": 1083,
+  "w": 2000,
+  "h": 1135,
   "widths": [
    960,
-   1452
+   1920
   ],
   "alpha": false,
   "kind": "frame"
@@ -622,11 +622,11 @@
   "kind": "layer"
  },
  "films/am-i-the-difficult-one/essay-art": {
-  "w": 1536,
-  "h": 1024,
+  "w": 2000,
+  "h": 1770,
   "widths": [
    960,
-   1536
+   1920
   ],
   "alpha": false,
   "kind": "frame"
@@ -1194,11 +1194,11 @@
   "kind": "layer"
  },
  "films/do-soulmates-exist/essay-art": {
-  "w": 1536,
-  "h": 1024,
+  "w": 2000,
+  "h": 2101,
   "widths": [
    960,
-   1536
+   1920
   ],
   "alpha": false,
   "kind": "frame"
@@ -1815,11 +1815,11 @@
   "kind": "layer"
  },
  "films/when-being-nice-makes-you-angry/essay-art": {
-  "w": 1452,
-  "h": 1083,
+  "w": 2000,
+  "h": 1626,
   "widths": [
    960,
-   1452
+   1920
   ],
   "alpha": false,
   "kind": "frame"
@@ -2317,11 +2317,11 @@
   "kind": "frame"
  },
  "films/is-ai-making-you-worse-at-things/essay-art": {
-  "w": 1536,
-  "h": 1024,
+  "w": 2000,
+  "h": 1206,
   "widths": [
    960,
-   1536
+   1920
   ],
   "alpha": false,
   "kind": "frame"
