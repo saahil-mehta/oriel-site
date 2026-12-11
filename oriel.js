@@ -1,4 +1,4 @@
-// Oriel site: evening light, Still, each film's emblem, the film players, the carousel strip, the contents.
+// Oriel site: evening, Still, each film's emblem, the film players, the carousel strip, the contents.
 
 const root = document.documentElement;
 const store = {
@@ -7,16 +7,11 @@ const store = {
 };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-// Cross-site dark / light broadsheet theme toggle, persisted in localStorage.
+// Evening: the cross-site dark ground, a toggle whose pressed state is the evening, persisted in localStorage.
 const theme = document.querySelector(".theme");
 const isEvening = () => (root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
 if (theme) {
-  const lbl = theme.querySelector(".theme-label");
-  const show = () => {
-    const dark = isEvening();
-    theme.setAttribute("aria-pressed", String(dark));
-    if (lbl) lbl.textContent = dark ? "Light" : "Dark";
-  };
+  const show = () => theme.setAttribute("aria-pressed", String(isEvening()));
   show();
   theme.addEventListener("click", () => {
     root.dataset.theme = isEvening() ? "light" : "dark";
@@ -401,6 +396,7 @@ for (const block of document.querySelectorAll(".wallpaper .choose")) {
     const all = JSON.parse(input.dataset.designs), d = all[design()] || Object.values(all)[0];
     if (shot && d.preview) {
       frame.className = `device-frame ${input.dataset.shape}`;
+      void frame.offsetWidth; frame.classList.add("swap");  // restart the settle-in (oriel.css)
       shot.srcset = d.preview;
       shot.src = d.preview.split(" ")[0];  // the first width, for browsers without srcset
       const chosen = designs.find((x) => x.checked);
@@ -479,12 +475,14 @@ if (filterChips.length && essayRows.length) {
 const copyBtn = document.querySelector(".copy-link");
 if (copyBtn && navigator.clipboard) {
   let resetTimer = 0;
+  const idle = copyBtn.textContent;
   copyBtn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(copyBtn.dataset.url || location.href);
-      copyBtn.textContent = "Copied";
+      copyBtn.textContent = "copied";
+      copyBtn.classList.add("did");
       clearTimeout(resetTimer);
-      resetTimer = setTimeout(() => { copyBtn.textContent = "Copy link"; }, 1800);
+      resetTimer = setTimeout(() => { copyBtn.textContent = idle; copyBtn.classList.remove("did"); }, 1800);
     } catch { /* clipboard unavailable */ }
   });
 }
