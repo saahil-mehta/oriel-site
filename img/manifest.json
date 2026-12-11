@@ -1,10 +1,10 @@
 {
  "about/portrait": {
-  "w": 640,
-  "h": 960,
+  "w": 1024,
+  "h": 1536,
   "widths": [
    560,
-   640
+   1024
   ],
   "alpha": false,
   "kind": "frame"

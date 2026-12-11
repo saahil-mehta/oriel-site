@@ -7,11 +7,16 @@ const store = {
 };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-// Evening: the night teal ground. Follows the device until the reader chooses.
+// Cross-site dark / light broadsheet theme toggle, persisted in localStorage.
 const theme = document.querySelector(".theme");
 const isEvening = () => (root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
 if (theme) {
-  const show = () => theme.setAttribute("aria-pressed", String(isEvening()));
+  const lbl = theme.querySelector(".theme-label");
+  const show = () => {
+    const dark = isEvening();
+    theme.setAttribute("aria-pressed", String(dark));
+    if (lbl) lbl.textContent = dark ? "Light" : "Dark";
+  };
   show();
   theme.addEventListener("click", () => {
     root.dataset.theme = isEvening() ? "light" : "dark";
