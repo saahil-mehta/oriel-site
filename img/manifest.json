@@ -3309,5 +3309,115 @@
   ],
   "alpha": false,
   "kind": "frame"
+ },
+ "films/why-you-feel-lonely-around-people/hero": {
+  "w": 1920,
+  "h": 1080,
+  "widths": [
+   960,
+   1920
+  ],
+  "alpha": false,
+  "kind": "frame"
+ },
+ "films/why-you-feel-lonely-around-people/essay-art": {
+  "w": 2000,
+  "h": 1207,
+  "widths": [
+   960,
+   1920
+  ],
+  "alpha": false,
+  "kind": "frame"
+ },
+ "films/why-you-feel-lonely-around-people/short-poster": {
+  "w": 1080,
+  "h": 1920,
+  "widths": [
+   360,
+   720
+  ],
+  "alpha": false,
+  "kind": "frame"
+ },
+ "films/why-you-feel-lonely-around-people/slide-1": {
+  "w": 1080,
+  "h": 1350,
+  "widths": [
+   360,
+   720
+  ],
+  "alpha": false,
+  "kind": "frame"
+ },
+ "films/why-you-feel-lonely-around-people/slide-2": {
+  "w": 1080,
+  "h": 1350,
+  "widths": [
+   360,
+   720
+  ],
+  "alpha": false,
+  "kind": "frame"
+ },
+ "films/why-you-feel-lonely-around-people/slide-3": {
+  "w": 1080,
+  "h": 1350,
+  "widths": [
+   360,
+   720
+  ],
+  "alpha": false,
+  "kind": "frame"
+ },
+ "films/why-you-feel-lonely-around-people/slide-4": {
+  "w": 1080,
+  "h": 1350,
+  "widths": [
+   360,
+   720
+  ],
+  "alpha": false,
+  "kind": "frame"
+ },
+ "films/why-you-feel-lonely-around-people/slide-5": {
+  "w": 1080,
+  "h": 1350,
+  "widths": [
+   360,
+   720
+  ],
+  "alpha": false,
+  "kind": "frame"
+ },
+ "films/why-you-feel-lonely-around-people/slide-6": {
+  "w": 1080,
+  "h": 1350,
+  "widths": [
+   360,
+   720
+  ],
+  "alpha": false,
+  "kind": "frame"
+ },
+ "films/why-you-feel-lonely-around-people/slide-7": {
+  "w": 1080,
+  "h": 1350,
+  "widths": [
+   360,
+   720
+  ],
+  "alpha": false,
+  "kind": "frame"
+ },
+ "films/why-you-feel-lonely-around-people/slide-8": {
+  "w": 1080,
+  "h": 1350,
+  "widths": [
+   360,
+   720
+  ],
+  "alpha": false,
+  "kind": "frame"
  }
 }
