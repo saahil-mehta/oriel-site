@@ -1,41 +1,99 @@
-// Oriel site: evening, Still, each film's emblem, the film players, the carousel strip, the contents.
-
+// Display preferences are local to the reader's device.
 const root = document.documentElement;
 const store = {
-  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window: the choice lasts this page */ } },
+  get: (key) => { try { return localStorage.getItem(key); } catch { return null; } },
+  set: (key, value) => { try { localStorage.setItem(key, value); } catch { /* Private browsing. */ } },
 };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-
-// Evening: the cross-site dark ground, a toggle whose pressed state is the evening, persisted in localStorage.
+const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 const theme = document.querySelector(".theme");
-const isEvening = () => (root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
-if (theme) {
-  const show = () => theme.setAttribute("aria-pressed", String(isEvening()));
-  show();
-  theme.addEventListener("click", () => {
-    const flip = () => {
-      root.dataset.theme = isEvening() ? "light" : "dark";
-      store.set("oriel-theme", root.dataset.theme);
-      show();
-    };
-    // day turns to evening as a change of light, where the browser can (oriel.css, view transitions)
-    if (document.startViewTransition && !reduced.matches) document.startViewTransition(flip); else flip();
-  });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", show);
-}
-
-// Still: brings every moving picture to rest at once (SI-3, WCAG 2.2.2), remembered on this device.
 const still = document.querySelector(".still");
 const isStill = () => root.dataset.still === "1" || reduced.matches;
-if (still) {
-  still.setAttribute("aria-pressed", String(root.dataset.still === "1"));
-  still.addEventListener("click", () => {
-    const on = root.dataset.still !== "1";
-    if (on) root.dataset.still = "1"; else delete root.dataset.still;
-    store.set("oriel-still", on ? "1" : "0");
-    still.setAttribute("aria-pressed", String(on));
-  });
+let preferred = store.get("oriel-theme");
+
+function showTheme() {
+  const dark = preferred ? preferred === "dark" : systemTheme.matches;
+  root.dataset.theme = dark ? "dark" : "light";
+  theme?.setAttribute("aria-pressed",String(dark));
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? "#15282d" : "#fcf8ef";
+}
+showTheme();
+systemTheme.addEventListener("change",showTheme);
+theme?.addEventListener("click",()=>{
+  preferred = root.dataset.theme === "dark" ? "light" : "dark";
+  store.set("oriel-theme",preferred);
+  if (document.startViewTransition && !isStill()) document.startViewTransition(showTheme);
+  else showTheme();
+});
+function showStill() {
+  if (!still) return;
+  const label = isStill() ? "Resume illustrations" : "Pause illustrations";
+  still.title = label;
+  still.setAttribute("aria-label",label);
+  still.setAttribute("aria-pressed",String(isStill()));
+  still.querySelector("path").setAttribute("d",isStill() ? "M5 3l7 5-7 5Z" : "M4 3v10M12 3v10");
+}
+showStill();
+still?.addEventListener("click",()=>{
+  if (root.dataset.still === "1") delete root.dataset.still;
+  else root.dataset.still="1";
+  store.set("oriel-still",root.dataset.still || "0");
+  showStill();
+  document.dispatchEvent(new Event("oriel-motion"));
+});
+reduced.addEventListener("change",()=>{
+  showStill();
+  document.dispatchEvent(new Event("oriel-motion"));
+});
+
+// A quiet nod from the robin draws a smile. The gaze stays on the daisy.
+const picture = document.querySelector(".window-art");
+if (picture) {
+  const sun=picture.querySelector("#poppy-sun");
+  const eyes=picture.querySelector("#open-eyes");
+  const rest=picture.querySelector("#rest-eyes");
+  const robin=picture.querySelector("#robin");
+  const rays=picture.querySelector(".sun-rays");
+  const cloud=picture.querySelector(".drift");
+  const pulse=(t,c,w)=>Math.exp(-(((t-c)/w)**2));
+  const pose=(t,attention)=>{
+    const cycle=t%10.4, smile=pulse(cycle,4.82,.86);
+    const breath=Math.sin(t*Math.PI/4.2);
+    const blink=Math.max(pulse(cycle,2.3,.078),pulse(cycle,4.78,.3),pulse(cycle,8.77,.073));
+    const openness=1-blink*(1-attention);
+    const tilt=(pulse(cycle,3.65,.5)*8-pulse(cycle,4.15,.54)*6)*(1-attention)-5*attention;
+    robin.setAttribute("transform","rotate("+tilt+" 201 423)");
+    sun.setAttribute("transform","translate(0 "+((breath*3+smile*5)*(1-attention)+attention*4)+")");
+    rays.setAttribute("transform","rotate("+(breath*2.75*(1-attention))+")");
+    eyes.setAttribute("transform","scale(1 "+Math.max(openness,.04)+")");
+    eyes.setAttribute("opacity",openness>.23?1:0);
+    rest.setAttribute("opacity",openness<=.23?1:0);
+    cloud.setAttribute("transform","translate("+(167+8*Math.sin(t*.52)*(1-attention))+" 186) scale(.87)");
+  };
+  let phase=0,attention=0,focus=false,previous,request=0,visible=true;
+  const tick=now=>{
+    const dt=previous===undefined?0:Math.min(.067,(now-previous)/1000);
+    previous=now;
+    attention=Math.min(1,Math.max(0,attention+(focus?1:-1)*dt/1.1));
+    const settle=attention*attention*(3-2*attention);
+    phase+=dt*(1-settle);
+    pose(phase,settle);
+    request=focus&&attention===1?0:requestAnimationFrame(tick);
+  };
+  function run(){
+    if(request)cancelAnimationFrame(request);
+    request=0;
+    previous=undefined;
+    if(isStill()){pose(0,1);return;}
+    if(visible&&!document.hidden)request=requestAnimationFrame(tick);
+  }
+  picture.addEventListener("pointerenter",()=>{focus=true;run()});
+  picture.addEventListener("pointerleave",()=>{focus=false;run()});
+  document.addEventListener("oriel-motion",run);
+  document.addEventListener("visibilitychange",run);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;run()}).observe(picture);
+  run();
 }
 
 // Emblems. Each film's picture moves the way its idea moves (SI-2), at a drawn 24 frames a second (SI-5),
@@ -44,6 +102,96 @@ const FPS = 24;
 const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(Math.max(x, 0), 1));
 // coming to rest: eases in, overshoots slightly and settles back (SI-5)
 const back = (x) => { const t = Math.min(Math.max(x, 0), 1), c = 1.4; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
+
+// Offsets use the drawn 640 by 360 stage. The final pose is also the still poster.
+const posterPoses = {
+  evening: [443,194,t => {
+    const rise = ease((t-.45)/.74);
+    return [0,28*(1-rise),0,.44+.56*rise,.18+.82*rise];
+  }],
+  houses: [319,144,t => {
+    const travel = ease((t-.24)/2.05);
+    return [62*(1-travel),-21*Math.sin(travel*Math.PI),14*(1-travel)];
+  }],
+  thread: [311,142,t => {
+    const pulse = k => Math.exp(-(((t-k)/.18)**2));
+    return [0,0,0,1+.14*pulse(.8)+.09*pulse(1.21)];
+  }],
+  favours: [434,154,t => {
+    const flight = ease((t-.23)/2.3);
+    return [49*(1-flight),-24*(1-flight)+8*Math.sin(flight*2*Math.PI),-16*(1-flight)];
+  }],
+  birthday: [371,160,t => {
+    const tryAgain = ease((t-.25)/.62)-ease((t-1.09)/.79);
+    return [11*tryAgain,-9*tryAgain,6*tryAgain];
+  }],
+  bedroom: [400,126,t => {
+    const recall = ease((t-.46)/1.36);
+    return [0,7*(1-recall),0,.74+.26*recall,.45+.55*recall];
+  }],
+  party: [320,115,t => {
+    const talk = ease((t-.24)/.65)-ease((t-1.26)/.58);
+    return [0,-9*talk,1.25*talk];
+  }],
+  "bus-stop": [502,211,t => {
+    const lift = ease((t-.56)/.51)-ease((t-1.41)/.57);
+    const across = ease((t-.65)/.97);
+    return [-23*(1-across),-14*lift,4*lift*Math.cos(across*Math.PI)];
+  }],
+};
+
+// Play once when the drawing is visible. Attention lets the gesture land early.
+for (const el of document.querySelectorAll(".poster-art")) {
+  if (!Object.hasOwn(posterPoses,el.dataset.illustration)) continue;
+  const [x,y,pose] = posterPoses[el.dataset.illustration];
+  const detail = el.querySelector(".gesture");
+  detail.style.transformOrigin = (x/6.4)+"% "+(y/3.6)+"%";
+  const card = el.closest(".film-entry,.premiere,.archive-item,.player") || el;
+  const end = 2.65;
+  let time = 0, last, frame, attention = 0, visible = false;
+  function draw(t) {
+    const [dx,dy,angle=0,scale=1,opacity=1] = pose(t);
+    detail.style.transform = "translate("+dx/6.4+"%,"+dy/3.6+"%) rotate("+angle+"deg) scale("+scale+")";
+    detail.style.opacity = opacity;
+  }
+  function tick(now) {
+    if (!el.isConnected) return finish();
+    const dt = last == null ? 0 : Math.min(.075,(now-last)/1000);
+    last = now;
+    time += dt;
+    if (attention > 0) attention = Math.min(1,attention+dt/.98);
+    const t = time + (end-time)*ease(attention);
+    if (t >= end) return finish();
+    draw(Math.floor(t*FPS)/FPS);
+    frame = requestAnimationFrame(tick);
+  }
+  function attend() { if (!attention) attention = .001; }
+  function finish() {
+    draw(end);
+    observer.disconnect();
+    document.removeEventListener("oriel-motion",run);
+    document.removeEventListener("visibilitychange",run);
+    card.removeEventListener("pointerenter",attend);
+    card.removeEventListener("focusin",attend);
+  }
+  function run() {
+    cancelAnimationFrame(frame);
+    if (isStill() || !el.isConnected) return finish();
+    last = null;
+    if (visible && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+  const observer = new IntersectionObserver(([entry])=>{
+    visible = entry.isIntersecting;
+    run();
+  });
+  if (isStill()) continue;
+  draw(0);
+  observer.observe(el);
+  card.addEventListener("pointerenter",attend);
+  card.addEventListener("focusin",attend);
+  document.addEventListener("oriel-motion",run);
+  document.addEventListener("visibilitychange",run);
+}
 
 const motions = {
   // Seneca, Letters 3.6: "she has created both day and night". The sun goes down as the moon comes up, and back;
@@ -255,7 +403,7 @@ for (const el of document.querySelectorAll("[data-emblem]")) {
     draw(q, rest, Math.floor(wall * FPS) / FPS);
   };
   // reduced motion: never started, even when the emblem scrolls into view (it shows its resting state only)
-  const start = () => { if (!frame && visible && !reduced.matches) { last = null; frame = requestAnimationFrame(tick); } };
+  const start = () => { if (!frame && visible && !isStill()) { last = null; frame = requestAnimationFrame(tick); } };
   const stop = () => { cancelAnimationFrame(frame); frame = 0; };
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; visible ? start() : stop(); }).observe(el);
   const card = el.closest(".film-entry") || el;
@@ -265,20 +413,44 @@ for (const el of document.querySelectorAll("[data-emblem]")) {
   card.addEventListener("focusout", () => { attending = false; });
   if (isStill()) { rest = restFrom = restTo = 1; } // at rest from the first frame, with no dip as the page's clock starts
   draw(0, rest);
-  if (reduced.matches) { addEventListener("load", () => draw(0, 1)); continue; } // reduced motion: the resting state only
-  start();
+  const update=()=>{
+    if(isStill()){
+      stop();
+      rest=restFrom=restTo=1;
+      draw(0,1,0);
+    }else start();
+  };
+  document.addEventListener("oriel-motion",update);
+  update();
 }
 
-// Players: the poster stays until the reader presses play; only then does YouTube load.
-for (const p of document.querySelectorAll(".player[data-youtube]")) {
-  p.querySelector(".play").addEventListener("click", () => {
-    const f = document.createElement("iframe");
-    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(p.dataset.youtube)}?autoplay=1&rel=0`;
-    f.title = p.dataset.title;
-    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-    f.allowFullscreen = true;
-    p.replaceChildren(f);
-    f.focus();
+function mediaElement({local,id,title,track}){
+  const player=document.createElement(local?"video":"iframe");
+  player.title=title;
+  if(local){
+    player.controls=true;
+    player.playsInline=true;
+    player.src=local;
+    if(track){
+      const captions=document.createElement("track");
+      Object.assign(captions,{kind:"captions",srclang:"en-GB",label:"English",src:track});
+      player.append(captions);
+    }
+  }else{
+    player.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0";
+    player.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";
+    player.allowFullscreen=true;
+  }
+  return player;
+}
+
+for(const box of document.querySelectorAll(".player[data-youtube],.player[data-file]")){
+  box.querySelector(".play").addEventListener("click",()=>{
+    const {file:local,youtube:id,title,track}=box.dataset;
+    const player=mediaElement({local,id,title,track});
+    box.replaceChildren(player);
+    player.focus({preventScroll:true});
+    if(local)player.play().catch(()=>{});
   });
 }
 
@@ -294,8 +466,9 @@ for (const block of document.querySelectorAll(".carousel")) {
   const max = () => Math.max(1, strip.scrollWidth - strip.clientWidth);
   const centre = (i) => slides[i].offsetLeft - slides[0].offsetLeft + slides[i].offsetWidth / 2;
   // the reading point for a scroll position, and the scroll position that puts slide i under it
-  const point = (s) => s + strip.clientWidth * (s / max());
-  const scrollFor = (i) => Math.min(max(), Math.max(0, centre(i) / (1 + strip.clientWidth / max())));
+  const span = () => Math.max(1, centre(slides.length - 1) - centre(0));
+  const point = (s) => centre(0) + span() * s / max();
+  const scrollFor = (i) => max() * (centre(i) - centre(0)) / span();
   let current = 0, target = null;
   const nearest = () => {
     const x = point(strip.scrollLeft);
@@ -311,7 +484,7 @@ for (const block of document.querySelectorAll(".carousel")) {
   const go = (i) => {
     current = Math.min(Math.max(i, 0), slides.length - 1);
     target = current;
-    strip.scrollTo({ left: scrollFor(current), behavior: reduced.matches ? "auto" : "smooth" });
+    strip.scrollTo({ left: scrollFor(current), behavior: isStill() ? "auto" : "smooth" });
     show();
   };
   prev.addEventListener("click", () => go(current - 1));
@@ -334,117 +507,83 @@ for (const block of document.querySelectorAll(".carousel")) {
       show();
     });
   }, { passive: true });
+  new ResizeObserver(() => {
+    target = null;
+    strip.scrollLeft = scrollFor(current);
+  }).observe(strip);
   strip.addEventListener("pointerdown", () => { target = null; });
   strip.addEventListener("wheel", () => { target = null; }, { passive: true });
   show();
 }
 
-// Every film and post (the home page's strip): the arrows scroll by the cards in view; an edge fades only while there
-// is more beyond it; with nothing to scroll the arrows go. Keys and touch scroll the strip natively, snapping to cards.
-for (const block of document.querySelectorAll(".shelf")) {
-  const scroller = block.querySelector(".shelf-scroll");
-  const nav = block.querySelector(".shelf-nav");
-  const prev = nav.querySelector(".prev"), next = nav.querySelector(".next");
-  const edges = () => {
-    const max = scroller.scrollWidth - scroller.clientWidth;
-    const start = scroller.scrollLeft <= 2, end = scroller.scrollLeft >= max - 2;
-    scroller.classList.toggle("at-start", start);
-    scroller.classList.toggle("at-end", end);
-    prev.disabled = start;
-    next.disabled = end;
-    nav.hidden = max <= 2;
-  };
-  const step = (dir) => {
-    const card = scroller.querySelector(".shelf-card");
-    const w = card ? card.offsetWidth + 12 : 240;
-    const by = Math.max(w, Math.floor(scroller.clientWidth / w) * w);
-    scroller.scrollBy({ left: dir * by, behavior: reduced.matches ? "auto" : "smooth" });
-  };
-  prev.addEventListener("click", () => step(-1));
-  next.addEventListener("click", () => step(1));
-  let queued = false;
-  scroller.addEventListener("scroll", () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => { queued = false; edges(); });
-  }, { passive: true });
-  addEventListener("resize", edges, { passive: true });
-  edges();
-}
-
-// Wallpaper: the device, then its model or orientation, set the one download. The reader's own screen is chosen
-// first, from its size, shape and pixel ratio.
-const ownScreen = () => {
-  const dpr = devicePixelRatio || 1, w = screen.width * dpr, h = screen.height * dpr;
-  const long = Math.max(w, h), short = Math.min(w, h), ratio = long / short, portrait = h >= w;
-  const ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
-  if (/iPhone|iPod/.test(ua)) return "phone";
-  if (/iPad/.test(ua) || (/Macintosh/.test(ua) && touch)) return portrait ? "tablet-portrait" : "tablet-landscape";
-  if (/Android/.test(ua)) {
-    if (/Mobile/.test(ua)) return ratio > 2.35 ? "fold-cover" : ratio < 1.45 ? "fold-inner" : "android";
-    return portrait ? "tablet-portrait" : "tablet-landscape";
+// Keep both mobile compositions visible while the reader compares their screens.
+function phoneShape() {
+  const ratio = Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height);
+  if (navigator.maxTouchPoints > 0) {
+    if (ratio > 2.35) return "fold-cover";
+    if (ratio < 1.3) return "fold-inner";
+    if (ratio > 2.2) return "android";
   }
-  if (ratio > 2.1) return "ultrawide";
-  return long >= 5000 ? "desktop-5k" : "desktop-4k";
-};
-for (const block of document.querySelectorAll(".wallpaper .choose")) {
-  const devices = [...block.querySelectorAll(".devices.screens input")];
-  const designs = [...block.querySelectorAll(".devices.designs input")];
-  const design = () => (designs.find((d) => d.checked) || designs[0])?.value;
-  const variants = [...block.querySelectorAll(".variants label")];
-  const a = block.querySelector(".download a"), label = a.querySelector(".device"), file = block.querySelector(".download .file");
-  const frame = block.closest(".wallpaper").querySelector(".device-frame"), shot = frame?.querySelector("img");
-  const pickFormat = (input) => {
-    input.checked = true;
-    // each screen carries every design's preview and file; the chosen design picks one
-    const all = JSON.parse(input.dataset.designs), d = all[design()] || Object.values(all)[0];
-    if (shot && d.preview) {
-      frame.className = `device-frame ${input.dataset.shape}`;
-      void frame.offsetWidth; frame.classList.add("swap");  // restart the settle-in (oriel.css)
-      shot.srcset = d.preview;
-      shot.src = d.preview.split(" ")[0];  // the first width, for browsers without srcset
-      const chosen = designs.find((x) => x.checked);
-      if (chosen) shot.alt = chosen.dataset.alt;
-      // the frame's size comes from the screen's shape; the box around it never changes size
-      shot.width = +input.dataset.cw;
-      shot.height = +input.dataset.ch;
-      shot.style.width = `${input.dataset.cw}px`;
-      shot.style.height = `${input.dataset.ch}px`;
-      shot.sizes = `${input.dataset.cw}px`;
-    }
-    a.href = d.href;
-    a.setAttribute("download", d.name);
-    label.textContent = input.dataset.label;
-    file.textContent = d.detail;
-  };
-  const pickDevice = (device, format) => {
-    const mine = variants.filter((l) => l.dataset.device === device);
-    variants.forEach((l) => { l.hidden = l.dataset.device !== device; });
-    devices.forEach((d) => { d.checked = d.value === device; });
-    const chosen = mine.find((l) => l.querySelector("input").value === format) || mine[0];
-    pickFormat(chosen.querySelector("input"));
-  };
-  devices.forEach((d) => d.addEventListener("change", () => pickDevice(d.value)));
-  designs.forEach((d) => d.addEventListener("change", () => pickFormat(block.querySelector(".variants input:checked"))));
-  variants.forEach((l) => l.querySelector("input").addEventListener("change", (ev) => pickFormat(ev.target)));
-  const own = ownScreen();
-  const ownLabel = variants.find((l) => l.querySelector("input").value === own) || variants[0];
-  pickDevice(ownLabel.dataset.device, own);
+  return "phone";
 }
-
-// Contents: mark the section being read.
-const links = [...document.querySelectorAll(".contents a")];
-if (links.length) {
-  const sections = links.map((a) => document.getElementById(a.hash.slice(1))).filter(Boolean);
-  let queued = false;
-  const update = () => {
-    queued = false;
-    let i = 0;
-    sections.forEach((s, j) => { if (s.getBoundingClientRect().top < innerHeight / 3) i = j; });
-    links.forEach((a, j) => a.setAttribute("aria-current", String(j === i)));
+for (const block of document.querySelectorAll(".wallpaper .choose")) {
+  const devices = [...block.querySelectorAll(".screens input")];
+  const designs = [...block.querySelectorAll(".designs input")];
+  const variants = [...block.querySelectorAll(".variants input")];
+  const preview = block.closest(".wallpaper").querySelector(".preview-box");
+  const studies = [...preview.querySelectorAll(".study")];
+  const download = block.querySelector(".download a");
+  const file = block.querySelector(".download .file");
+  const selected = new Map();
+  const groupOf = input => input.closest("label").dataset.device;
+  const first = name => variants.find(v => groupOf(v) === name);
+  const asset = input => {
+    const all = JSON.parse(input.dataset.designs);
+    return all[designs.find(x => x.checked)?.value] || Object.values(all)[0];
   };
-  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-  update();
+  function show(input) {
+    const group = groupOf(input);
+    selected.set(group,input);
+    devices.forEach(device => { device.checked = device.value === group; });
+    variants.forEach(v => { v.closest("label").hidden = groupOf(v) !== group; });
+    input.checked = true;
+    const paired = studies.length === 2 && studies.some(s => s.dataset.screen === group);
+    preview.classList.toggle("paired",paired);
+    studies.forEach((study,index) => {
+      study.hidden = !paired && index > 0;
+      const name = paired ? study.dataset.screen : group;
+      study.classList.toggle("chosen",!study.hidden && name === group);
+      if (study.hidden) return;
+      const variant = selected.get(name) || first(name);
+      const data = asset(variant);
+      study.disabled = !paired;
+      study.setAttribute("aria-pressed",String(name === group));
+      study.setAttribute("aria-label",name);
+      study.querySelector(".study-name").textContent = name;
+      const frame = study.querySelector(".device-frame");
+      const shot = frame.querySelector("img");
+      frame.className = "device-frame " + variant.dataset.shape;
+      shot.width = +variant.dataset.cw;
+      shot.height = +variant.dataset.ch;
+      shot.style.aspectRatio = variant.dataset.cw + "/" + variant.dataset.ch;
+      shot.sizes = variant.dataset.cw + "px";
+      shot.srcset = data.preview;
+      shot.src = data.preview.split(" ")[0];
+      const design = designs.find(x => x.checked);
+      if (design) shot.alt = design.dataset.alt;
+    });
+    const data = asset(input);
+    download.href = data.href;
+    download.download = data.name;
+    download.querySelector(".device").textContent = input.dataset.label;
+    file.textContent = data.detail;
+  }
+  const choose = name => show(selected.get(name) || first(name));
+  studies.forEach(study => study.addEventListener("click", () => choose(study.dataset.screen)));
+  devices.forEach(d => d.addEventListener("change", () => choose(d.value)));
+  designs.forEach(d => d.addEventListener("change", () => show(variants.find(v => v.checked))));
+  variants.forEach(v => v.addEventListener("change", () => show(v)));
+  show(variants.find(v => v.value === phoneShape()) || variants[0]);
 }
 
 // Reading progress hairline on essay pages.
@@ -493,165 +632,46 @@ if (copyBtn && navigator.clipboard) {
   });
 }
 
-// Progressive scroll reveals: only defer elements genuinely below the initial viewport, pre-trigger early, and never leave anything hidden.
-const reveals = [...document.querySelectorAll(".reveal")];
-if (reveals.length && !reduced.matches && !isStill()) {
-  root.classList.add("has-js");
-  const io = new IntersectionObserver((entries) => {
-    for (const en of entries) {
-      if (en.isIntersecting) {
-        en.target.classList.add("is-visible");
-        io.unobserve(en.target);
-      }
-    }
-  }, { rootMargin: "140px 0px 140px 0px", threshold: 0.01 });
-  reveals.forEach((el) => {
-    if (el.getBoundingClientRect().top > innerHeight * 0.92) {
-      el.classList.add("will-reveal");
-      io.observe(el);
-    }
-  });
-}
-
-// Subtle parallax drift on the essay's classical oil painting.
-const parallaxEl = document.querySelector(".essay-plate[data-parallax] .painting-img");
-if (parallaxEl && !reduced.matches) {
-  let queued = false;
-  const move = () => {
-    queued = false;
-    if (isStill()) { parallaxEl.style.transform = ""; return; }
-    const rect = parallaxEl.parentElement.getBoundingClientRect();
-    const mid = (rect.top + rect.height / 2 - innerHeight / 2) / innerHeight;
-    const shift = Math.max(-14, Math.min(14, mid * 22));
-    parallaxEl.style.transform = `scale(1.05) translateY(${shift.toFixed(2)}px)`;
-  };
-  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(move); } }, { passive: true });
-  move();
-}
-
-// Inline citation preview popovers on essay pages (hover or keyboard focus [1]).
-const refLinks = [...document.querySelectorAll(".essay-prose .ref")];
-if (refLinks.length) {
-  const pop = document.createElement("div");
-  pop.className = "cite-popover";
-  pop.setAttribute("role", "tooltip");
-  document.body.appendChild(pop);
-  let active = null;
-  const showPop = (a) => {
-    const target = document.getElementById(a.hash.slice(1));
-    if (!target) return;
-    active = a;
-    pop.textContent = target.textContent.trim();
-    pop.classList.add("is-open");
-    const r = a.getBoundingClientRect();
-    const pw = pop.offsetWidth, ph = pop.offsetHeight;
-    const left = Math.max(12, Math.min(innerWidth - pw - 12, r.left + r.width / 2 - pw / 2));
-    const top = r.top - ph - 10 > 12 ? r.top - ph - 10 : r.bottom + 10;
-    pop.style.left = `${left}px`;
-    pop.style.top = `${top}px`;
-  };
-  const hidePop = () => { active = null; pop.classList.remove("is-open"); };
-  refLinks.forEach((a) => {
-    a.addEventListener("pointerenter", () => showPop(a));
-    a.addEventListener("pointerleave", hidePop);
-    a.addEventListener("focus", () => showPop(a));
-    a.addEventListener("blur", hidePop);
-  });
-  addEventListener("scroll", () => { if (active) hidePop(); }, { passive: true });
-}
-
-// One-click Cinema Modal for watching the companion film right over an essay.
+// Escape returns focus to the exact film or essay that opened the player.
 const modal = document.getElementById("cinema-modal");
-const cinemaTriggers = [...document.querySelectorAll("[data-cinema-id]")];
-if (modal && cinemaTriggers.length) {
-  const frameBox = modal.querySelector(".cinema-frame");
-  const titleEl = modal.querySelector("#cinema-title");
-  let opener = null;
+const triggers = document.querySelectorAll("[data-cinema-id],[data-cinema-file]");
+if (modal && triggers.length) {
+  const frame = modal.querySelector(".cinema-frame");
+  const label = modal.querySelector("#cinema-title");
+  const dismiss = modal.querySelector(".cinema-close");
+  let opener;
   const close = () => {
-    modal.hidden = true;
-    frameBox.replaceChildren();
-    document.body.style.overflow = "";
-    if (opener) { opener.focus(); opener = null; }
+    modal.hidden=true;
+    frame.replaceChildren();
+    document.body.style.overflow="";
+    for (const child of document.querySelectorAll("[data-inert-by-cinema]")){
+      child.inert=false;
+      delete child.dataset.inertByCinema;
+    }
+    opener?.focus({preventScroll:true});
+    opener=null;
   };
-  const open = (el) => {
-    opener = el;
-    titleEl.textContent = el.dataset.cinemaTitle || "Oriel";
-    const f = document.createElement("iframe");
-    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(el.dataset.cinemaId)}?autoplay=1&rel=0`;
-    f.title = titleEl.textContent;
-    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-    f.allowFullscreen = true;
-    frameBox.replaceChildren(f);
-    modal.hidden = false;
-    document.body.style.overflow = "hidden";
-    modal.querySelector(".cinema-close").focus();
-  };
-  cinemaTriggers.forEach((el) => {
-    el.addEventListener("click", (ev) => {
-      if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
-      ev.preventDefault();
-      open(el);
-    });
-  });
-  modal.querySelectorAll("[data-cinema-close]").forEach((el) => el.addEventListener("click", close));
-  addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !modal.hidden) close(); });
+  triggers.forEach(link=>link.addEventListener("click",event=>{
+    if (event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    document.querySelectorAll("video").forEach(v=>v.pause());
+    opener=link;
+    const local=link.dataset.cinemaFile;
+    label.textContent=link.dataset.cinemaTitle||"Oriel";
+    const player=mediaElement({local,id:link.dataset.cinemaId,track:link.dataset.track,title:label.textContent});
+    for(const child of document.querySelectorAll("body > :is(header,main,footer,.skip):not([inert])")){
+      child.dataset.inertByCinema="";
+      child.inert=true;
+    }
+    modal.hidden=false;
+    document.body.style.overflow="hidden";
+    frame.replaceChildren(player);
+    dismiss.focus();
+    if(local)player.play().catch(()=>{});
+  }));
+  modal.querySelectorAll("[data-cinema-close]").forEach(el=>el.addEventListener("click",close));
+  addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)close()});
 }
-
-// The extra mile (oriel.css). A mounted painting answers the pointer like a canvas under a lamp: the light follows, the
-// essay's painting leans towards it, and a click or Enter steps closer. Without a fine pointer the lamp passes once as
-// the painting comes into view. All of it is skipped for reduced motion except stepping closer, which is a choice.
-{
-  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const still = reduced.matches;
-  const lamp = (el) => {
-    el.classList.add("lit");
-    let raf = 0, x = 0.5, y = 0.5;
-    el.addEventListener("pointermove", (ev) => {
-      const b = el.getBoundingClientRect();
-      x = (ev.clientX - b.left) / b.width; y = (ev.clientY - b.top) / b.height;
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        el.style.setProperty("--lx", `${(x * 100).toFixed(1)}%`); el.style.setProperty("--ly", `${(y * 100).toFixed(1)}%`);
-        el.style.setProperty("--tx", (x - 0.5).toFixed(3)); el.style.setProperty("--ty", (y - 0.5).toFixed(3));
-      });
-    });
-    el.addEventListener("pointerleave", () => { el.style.setProperty("--tx", "0"); el.style.setProperty("--ty", "0"); });
-  };
-  const plate = document.querySelector(".plate .mount");
-  if (fine && !still) document.querySelectorAll(".plate .mount, .card .frame, .bridge-art .mount").forEach(lamp);
-  if (plate) {
-    // step closer: the painting at twice the size, moved by the pointer; Escape, a second click or leaving steps back
-    const shot = plate.querySelector(".painting");
-    const pane = document.createElement("span");
-    pane.className = "pane"; shot.replaceWith(pane); pane.append(shot);
-    plate.tabIndex = 0; plate.setAttribute("role", "button"); plate.setAttribute("aria-pressed", "false");
-    plate.setAttribute("aria-label", "Look closer at the painting");
-    plate.classList.add("lit");
-    const set = (on) => {
-      plate.classList.toggle("closer", on); plate.setAttribute("aria-pressed", String(on));
-      if (on) shot.sizes = "200vw";  // the larger file, only when asked for
-    };
-    plate.addEventListener("click", () => set(!plate.classList.contains("closer")));
-    plate.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); set(!plate.classList.contains("closer")); }
-      if (ev.key === "Escape") set(false);
-    });
-    plate.addEventListener("pointerleave", () => set(false));
-    if (!fine) plate.addEventListener("pointermove", (ev) => {
-      const b = pane.getBoundingClientRect();
-      plate.style.setProperty("--lx", `${(((ev.clientX - b.left) / b.width) * 100).toFixed(1)}%`);
-      plate.style.setProperty("--ly", `${(((ev.clientY - b.top) / b.height) * 100).toFixed(1)}%`);
-    });
-  }
-  if (!still && "IntersectionObserver" in window) {
-    const once = new IntersectionObserver((entries) => {
-      for (const en of entries) if (en.isIntersecting) {
-        en.target.classList.add(en.target.classList.contains("colophon") ? "is-visible" : "sweep");
-        once.unobserve(en.target);
-      }
-    }, { threshold: 0.6 });
-    document.querySelectorAll(".colophon").forEach((el) => once.observe(el));
-    if (plate && !fine) once.observe(plate);
-  } else document.querySelectorAll(".colophon").forEach((el) => el.classList.add("is-visible"));
-}
+document.addEventListener("play",event=>{
+  if(event.target.tagName==="VIDEO")document.querySelectorAll("video").forEach(v=>{if(v!==event.target)v.pause()});
+},true);
