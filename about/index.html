@@ -19,7 +19,7 @@
 <script>(function(){try{var t=localStorage.getItem("oriel-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;else if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";if(localStorage.getItem("oriel-still")==="1")document.documentElement.dataset.still="1";}catch(e){}})();</script>
 <link rel="preload" href="/fonts/Fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/oriel.css?v=bb89775327e0">
+<link rel="stylesheet" href="/oriel.css?v=4a46d817b283">
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
 </head>
 <body class="about-page">
@@ -39,7 +39,7 @@
 </svg>
 </span></a>
     <nav class="site-nav" aria-label="Site"><a href="/films/">films</a><a href="/essays/">essays</a><a href="/about/" aria-current="page">about</a></nav>
-    <div class="preferences"><button type="button" class="theme" aria-label="Evening mode" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.8 14.1A9.3 9.3 0 0 1 9.9 3.2 9.1 9.1 0 1 0 20.8 14.1Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/></svg><span>evening</span></button></div>
+    <div class="preferences"><button type="button" class="still" aria-pressed="false" aria-label="Pause illustrations" title="Pause illustrations"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3v10M12 3v10" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button><button type="button" class="theme" aria-label="Evening mode" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.8 14.1A9.3 9.3 0 0 1 9.9 3.2 9.1 9.1 0 1 0 20.8 14.1Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/></svg><span>evening</span></button></div>
   </div>
 
 </header>
@@ -52,14 +52,18 @@
     <h1 id="creator-heading">Hi, I’m <em>Saahil.</em></h1>
     <a class="text-link author-link" href="https://saahil.co.uk" rel="author">saahil.co.uk <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
   </div>
-  <div class="creator-art">
-        <fieldset class="likeness"><legend class="visually-hidden">Saahil’s portrait</legend>
-          <div class="portrait-frame"><img class="illustration" src="/img/about/illustration-640.webp" srcset="/img/about/illustration-640.webp 640w, /img/about/illustration-1024.webp 1024w" sizes="(min-width: 48rem) 20rem, 64vw" width="1024" height="1536" alt="Saahil in a teal jumper. Poppy smiles down at him from the corner of the sky." decoding="async" fetchpriority="high"><img class="portrait" src="/img/about/portrait-640.webp" srcset="/img/about/portrait-640.webp 640w" sizes="(min-width: 48rem) 20rem, 64vw" width="640" height="960" alt="Saahil Mehta smiling in a dark jumper, photographed in black and white." decoding="async" fetchpriority="high"></div>
-          <div class="options">
-            <label><input type="radio" name="portrait" value="drawing" checked><span>illustration</span></label>
-            <label><input type="radio" name="portrait" value="photo"><span>photograph</span></label>
-          </div>
-        </fieldset></div>
+  <div class="creator-art"><img class="illustration" src="/img/about/illustration-640.webp" srcset="/img/about/illustration-640.webp 640w, /img/about/illustration-1024.webp 1024w" sizes="(min-width: 48rem) 18.5rem, 15.5rem" width="1024" height="1536" alt="Saahil in a teal jumper. Poppy smiles down at him from the corner of the sky." decoding="async" fetchpriority="high"><svg xmlns="http://www.w3.org/2000/svg" class="portrait-eyes" viewBox="0 0 1024 1536" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <clipPath id="portrait-lens"><ellipse rx="24" ry="29"/></clipPath>
+    <g id="portrait-lid" clip-path="url(#portrait-lens)">
+      <path fill="#fdb21e" fill-rule="evenodd" id="portrait-cover"/>
+      <path fill="none" stroke="#331b2d" stroke-width="5.5" stroke-linecap="round" d="M-15 2Q0 -12 15 2" opacity="0" id="portrait-lash"/>
+    </g>
+  </defs>
+  <use href="#portrait-lid" transform="translate(789 204) rotate(13)"/>
+  <use href="#portrait-lid" transform="translate(868 223) rotate(13)"/>
+</svg>
+</div>
   <div class="creator-bio">
     <p class="bio">I make Oriel in London. By day I build data platforms and AI systems. I made my first film in my spare time. It’s about the guilt of taking time off.</p>
     <p class="btns"><a class="btn" href="/films/why-rest-feels-like-falling-behind/"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6 4a1.5 1.5 0 0 1 2.2-1.3l13 8a1.5 1.5 0 0 1 0 2.6l-13 8A1.5 1.5 0 0 1 6 20Z" fill="currentColor"/></svg> watch my first film</a>
@@ -123,6 +127,6 @@
     <div class="cinema-frame"></div>
   </div>
 </div>
-<script src="/oriel.js?v=7b815dc07fbb" type="module"></script>
+<script src="/oriel.js?v=9f7fe9a5e53e" type="module"></script>
 </body>
 </html>

@@ -47,59 +47,99 @@ reduced.addEventListener("change",()=>{
   document.dispatchEvent(new Event("oriel-motion"));
 });
 
-// A quiet nod from the robin draws a smile. The gaze stays on the daisy.
+const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(Math.max(x, 0), 1));
+const beat = (t,start,inTime,hold,outTime) =>
+  ease((t-start)/inTime)-ease((t-start-inTime-hold)/outTime);
+const blink = (t,at) => beat(t,at,.09,.045,.135);
+
+// The pupils stay in place while the lids meet in a smiling arc.
+function eyeOpening(x,y,width,height,shut){
+  const dy=y+(2-y)*shut;
+  const h=height*1.34*(1-shut), arch=dy-8.7*shut;
+  const l=x-width, r=x+width;
+  return `M${l} ${dy}C${l} ${arch-h} ${r} ${arch-h} ${r} ${dy}C${r} ${arch+h} ${l} ${arch+h} ${l} ${dy}Z`;
+}
+
+// The two greetings play independently of the pointer and rest off screen.
+function greet(element,draw){
+  let elapsed=0, previous, frame=0, visible=false;
+  function tick(now){
+    if(previous!==undefined)elapsed+=Math.min(.067,(now-previous)/1000);
+    previous=now;
+    draw(elapsed);
+    frame=requestAnimationFrame(tick);
+  }
+  function update(){
+    cancelAnimationFrame(frame);
+    previous=undefined;
+    if(isStill()){
+      elapsed=0;
+      draw(0);
+    }else if(visible&&!document.hidden){
+      frame=requestAnimationFrame(tick);
+    }
+  }
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()}).observe(element);
+  document.addEventListener("oriel-motion",update);
+  document.addEventListener("visibilitychange",update);
+  update();
+}
+
 const picture = document.querySelector(".window-art");
-if (picture) {
+if(picture){
   const sun=picture.querySelector("#poppy-sun");
-  const eyes=picture.querySelector("#open-eyes");
+  const eyes=picture.querySelector("#sun-lids path");
   const rest=picture.querySelector("#rest-eyes");
+  const smile=picture.querySelector("#sun-smile");
   const robin=picture.querySelector("#robin");
+  const eye=picture.querySelector("#robin-eye");
+  const stem=picture.querySelector("#offering");
+  const tail=picture.querySelector("#robin-tail");
   const rays=picture.querySelector(".sun-rays");
   const cloud=picture.querySelector(".drift");
-  const pulse=(t,c,w)=>Math.exp(-(((t-c)/w)**2));
-  const pose=(t,attention)=>{
-    const cycle=t%10.4, smile=pulse(cycle,4.82,.86);
-    const breath=Math.sin(t*Math.PI/4.2);
-    const blink=Math.max(pulse(cycle,2.3,.078),pulse(cycle,4.78,.3),pulse(cycle,8.77,.073));
-    const openness=1-blink*(1-attention);
-    const tilt=(pulse(cycle,3.65,.5)*8-pulse(cycle,4.15,.54)*6)*(1-attention)-5*attention;
+  greet(picture,time=>{
+    const t=time%9.8;
+    const breathe=Math.sin(time*Math.PI/3.9);
+    const dip=beat(t,1.14,.48,.10,.50);
+    const offer=beat(t,1.72,.65,1.1,1.05);
+    const lean=beat(t,2.12,.88,.83,1.3);
+    const delighted=beat(t,2.89,.24,.38,.46);
+    const shut=Math.max(delighted,blink(t,5.8),blink(t,9.2));
+    const flick=beat(t,.54,.22,.04,.38)+beat(t,6.47,.32,.03,.50);
+    const tilt=1.65*Math.sin(time*Math.PI/2.48)+dip*6.6-offer*7.8;
     robin.setAttribute("transform","rotate("+tilt+" 201 423)");
-    sun.setAttribute("transform","translate(0 "+((breath*3+smile*5)*(1-attention)+attention*4)+")");
-    rays.setAttribute("transform","rotate("+(breath*2.75*(1-attention))+")");
-    eyes.setAttribute("transform","scale(1 "+Math.max(openness,.04)+")");
-    eyes.setAttribute("opacity",openness>.23?1:0);
-    rest.setAttribute("opacity",openness<=.23?1:0);
-    cloud.setAttribute("transform","translate("+(167+8*Math.sin(t*.52)*(1-attention))+" 186) scale(.87)");
-  };
-  let phase=0,attention=0,focus=false,previous,request=0,visible=true;
-  const tick=now=>{
-    const dt=previous===undefined?0:Math.min(.067,(now-previous)/1000);
-    previous=now;
-    attention=Math.min(1,Math.max(0,attention+(focus?1:-1)*dt/1.1));
-    const settle=attention*attention*(3-2*attention);
-    phase+=dt*(1-settle);
-    pose(phase,settle);
-    request=focus&&attention===1?0:requestAnimationFrame(tick);
-  };
-  function run(){
-    if(request)cancelAnimationFrame(request);
-    request=0;
-    previous=undefined;
-    if(isStill()){pose(0,1);return;}
-    if(visible&&!document.hidden)request=requestAnimationFrame(tick);
-  }
-  picture.addEventListener("pointerenter",()=>{focus=true;run()});
-  picture.addEventListener("pointerleave",()=>{focus=false;run()});
-  document.addEventListener("oriel-motion",run);
-  document.addEventListener("visibilitychange",run);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;run()}).observe(picture);
-  run();
+    tail.setAttribute("transform","rotate("+(10*flick+3*dip)+" 157 392)");
+    const open=1-.83*Math.max(blink(t,1.43),blink(t,7.05));
+    eye.setAttribute("transform","translate(226 347) scale(1 "+open+") translate(-226 -347)");
+    stem.setAttribute("transform","rotate("+(4*dip-5*offer+2.5*breathe)+" 259 354)");
+    sun.setAttribute("transform","translate("+(-8*lean)+" "+(3*breathe+11*lean)+")");
+    rays.setAttribute("transform","rotate("+(3*breathe-5*lean)+")");
+    eyes.setAttribute("d",eyeOpening(-33,-3,17,23,shut)+eyeOpening(33,-3,17,23,shut));
+    rest.setAttribute("opacity",ease((shut-.68)/.24));
+    const w=12+4*lean;
+    smile.setAttribute("d","M"+(-w)+" 13Q-2 "+(35+3*lean)+" "+w+" 13");
+    cloud.setAttribute("transform","translate("+(167+8*Math.sin(time*.52))+" 186) scale(.87)");
+  });
+}
+
+const portrait=document.querySelector(".portrait-eyes");
+if(portrait){
+  const cover=portrait.querySelector("#portrait-cover");
+  const lash=portrait.querySelector("#portrait-lash");
+  let last;
+  greet(portrait,time=>{
+    const t=time%12.8;
+    const shut=Math.max(blink(t,1.92),beat(t,6.03,.12,.12,.19),blink(t,10.82));
+    if(last===shut)return;
+    last=shut;
+    cover.setAttribute("d",shut?"M-28 -34H28V34H-28Z"+eyeOpening(0,0,25,31,shut):"");
+    lash.setAttribute("opacity",ease((shut-.74)/.23));
+  });
 }
 
 // Emblems. Each film's picture moves the way its idea moves (SI-2), at a drawn 24 frames a second (SI-5),
 // and comes to rest when the reader attends to it (SI-3).
 const FPS = 24;
-const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(Math.max(x, 0), 1));
 // coming to rest: eases in, overshoots slightly and settles back (SI-5)
 const back = (x) => { const t = Math.min(Math.max(x, 0), 1), c = 1.4; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
 

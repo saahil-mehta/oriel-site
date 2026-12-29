@@ -19,7 +19,7 @@
 <script>(function(){try{var t=localStorage.getItem("oriel-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;else if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";if(localStorage.getItem("oriel-still")==="1")document.documentElement.dataset.still="1";}catch(e){}})();</script>
 <link rel="preload" href="/fonts/Fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/oriel.css?v=bb89775327e0">
+<link rel="stylesheet" href="/oriel.css?v=4a46d817b283">
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
 </head>
 <body class="essays-index">
@@ -50,9 +50,17 @@
     <h1 class="sec">the <em>reading</em> room</h1>
 
     <p class="lede">A couple of minutes with a feeling you might recognise.</p>
-    <div class="filters" role="group" aria-label="Filter essays by theme"><button type="button" class="filter-chip" data-filter="all" aria-pressed="true">all</button><button type="button" class="filter-chip" data-filter="Closeness" aria-pressed="false">closeness</button><button type="button" class="filter-chip" data-filter="Memory" aria-pressed="false">memory</button><button type="button" class="filter-chip" data-filter="Craft" aria-pressed="false">craft</button><button type="button" class="filter-chip" data-filter="Character" aria-pressed="false">character</button><button type="button" class="filter-chip" data-filter="Relationships" aria-pressed="false">relationships</button><button type="button" class="filter-chip" data-filter="Rest" aria-pressed="false">rest</button></div>
+    <div class="filters" role="group" aria-label="Filter essays by theme"><button type="button" class="filter-chip" data-filter="all" aria-pressed="true">all</button><button type="button" class="filter-chip" data-filter="Memory" aria-pressed="false">memory</button><button type="button" class="filter-chip" data-filter="Closeness" aria-pressed="false">closeness</button><button type="button" class="filter-chip" data-filter="Craft" aria-pressed="false">craft</button><button type="button" class="filter-chip" data-filter="Character" aria-pressed="false">character</button><button type="button" class="filter-chip" data-filter="Relationships" aria-pressed="false">relationships</button><button type="button" class="filter-chip" data-filter="Rest" aria-pressed="false">rest</button></div>
   </header>
   <section class="cards" aria-label="All essays">
+    <article class="card essay-row" data-theme-tag="Memory">
+      <span class="frame"><img class="card-art" src="/img/films/where-did-this-year-go/essay-cover-800.webp" srcset="/img/films/where-did-this-year-go/essay-cover-800.webp 800w, /img/films/where-did-this-year-go/essay-cover-1600.webp 1600w" sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 90vw" width="1600" height="900" alt="A spare key hangs between two coats. The teal coat bears a yellow flower." decoding="async" fetchpriority="high"></span>
+      <span class="chip">memory</span>
+      <h2><a class="cover" href="/essays/where-did-this-year-go/">Where Did This Year Go?</a></h2>
+      <p class="deck">When did somebody close to you stop ringing the doorbell?</p>
+      <p class="card-meta">2 min read &middot; 29 December 2026</p>
+      <a class="card-film" href="/films/where-did-this-year-go/">companion film <small>5:15</small></a>
+    </article>
     <article class="card essay-row" data-theme-tag="Closeness">
       <span class="frame"><img class="card-art" src="/img/films/why-you-feel-lonely-around-people/essay-cover-800.webp" srcset="/img/films/why-you-feel-lonely-around-people/essay-cover-800.webp 800w, /img/films/why-you-feel-lonely-around-people/essay-cover-1600.webp 1600w" sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 90vw" width="1600" height="900" alt="At quarter past eleven a message lights up the phone beside an alarm clock." decoding="async" fetchpriority="high"></span>
       <span class="chip">closeness</span>
@@ -70,7 +78,7 @@
       <a class="card-film" href="/films/why-you-still-cringe-about-that-thing/">companion film <small>4:31</small></a>
     </article>
     <article class="card essay-row" data-theme-tag="Craft">
-      <span class="frame"><img class="card-art" src="/img/films/is-ai-making-you-worse-at-things/essay-cover-800.webp" srcset="/img/films/is-ai-making-you-worse-at-things/essay-cover-800.webp 800w, /img/films/is-ai-making-you-worse-at-things/essay-cover-1600.webp 1600w" sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 90vw" width="1600" height="900" alt="Two scrunched-up drafts and a pencil beside a handwritten signature." decoding="async" fetchpriority="high"></span>
+      <span class="frame"><img class="card-art" src="/img/films/is-ai-making-you-worse-at-things/essay-cover-800.webp" srcset="/img/films/is-ai-making-you-worse-at-things/essay-cover-800.webp 800w, /img/films/is-ai-making-you-worse-at-things/essay-cover-1600.webp 1600w" sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 90vw" width="1600" height="900" alt="Two scrunched-up drafts and a pencil beside a handwritten signature." decoding="async" loading="lazy"></span>
       <span class="chip">craft</span>
       <h2><a class="cover" href="/essays/is-ai-making-you-worse-at-things/">Is AI Quietly Weakening Your Judgement?</a></h2>
       <p class="deck">What quietly happens to our own voice and instinct when software always drafts the first attempt.</p>
@@ -148,6 +156,6 @@
     <div class="cinema-frame"></div>
   </div>
 </div>
-<script src="/oriel.js?v=7b815dc07fbb" type="module"></script>
+<script src="/oriel.js?v=9f7fe9a5e53e" type="module"></script>
 </body>
 </html>
